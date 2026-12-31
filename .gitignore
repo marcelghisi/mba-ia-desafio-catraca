@@ -1,0 +1,10 @@
+.env
+node_modules/
+.DS_Store
+.idea/
+.tlc/
+__pycache__/
+.playwright-cli/
+.claude/worktrees/
+.claude/settings.local.json
+.orchestrate.lock
