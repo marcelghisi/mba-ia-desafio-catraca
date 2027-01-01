@@ -2,7 +2,7 @@
 
 Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o contrato fixo da API de parceiros, está em `docs/ENUNCIADO.md` e vence qualquer outro documento.
 
-**Situação:** a F01 entregou o ambiente, os gates, as contas e o acesso por papel; a F02, os eventos e a vitrine; a F03, a compra, o gateway simulado e "Meus ingressos". As demais features ainda não têm código; o andamento de cada uma está em `docs/prd_progress.json`.
+**Situação:** a F01 entregou o ambiente, os gates, as contas e o acesso por papel; a F02, os eventos e a vitrine; a F03, a compra, o gateway simulado e "Meus ingressos"; a F05, o check-in. As demais features ainda não têm código; o andamento de cada uma está em `docs/prd_progress.json`.
 
 ## Comandos
 
@@ -34,6 +34,7 @@ Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o c
 - Operação sobre um evento começa por `Events.findForUpdate`, confere o dono e só depois, em outro comando, consulta `OccupiedSeats` (TD-02), que conta os ingressos pendentes e confirmados.
 - Toda compra, de qualquer canal, passa por `PurchaseTicket`, que recebe comprador, evento e cartão e não conhece HTTP nem sessão. Ninguém mais inclui linha em `tickets`. Cada canal traduz `InvalidFields`, `EventNotAvailable` e `SoldOut` para a própria resposta. `buyer_account_id` aceita nulo, para venda sem conta; `Buyer` ainda exige a conta.
 - A resposta do gateway nasce gravada no ingresso e é aplicada por `ApplyGatewayAnswers`, só em ingresso `PENDING`. Quem mudar o status de um ingresso por outro motivo não precisa avisar o laço. `GATEWAY_SPEEDUP` existe só em `compose.gates.yaml`; o produto roda sempre nos prazos do brief.
+- Só `CheckInTicket` marca `tickets.checked_in`. Ele bloqueia o evento antes de ler o ingresso, nunca muda o status e não lê o comprador. O código vale como entrada: não vai para o log.
 - "Agora" vem do `Clock` injetado, e toda data de evento é lida e mostrada no horário de São Paulo.
 - Tarefa agendada vai em configuração com `@ConditionalOnWebApplication`, para não rodar no `seed.sh`.
 - `api/*.yaml` é escrito antes do código. Os testes do backend conferem as respostas contra ele, e os tipos do Angular saem dele; `frontend/src/app/api/` nunca é editado à mão.
