@@ -347,7 +347,7 @@ O diferencial está no encontro das funcionalidades. Cada dependência entre ela
 - Edição ou publicação enviada depois do cancelamento, inclusive por página aberta antes: é recusada no servidor, e o evento não muda.
 - Compra que disputa com o cancelamento: é recusada, ou o ingresso criado também termina cancelado ou estornado. Nenhum fica pendente ou confirmado.
 - Resposta do gateway após o cancelamento: é ignorada.
-- Falha no meio da mudança dos ingressos: o evento continua cancelado, e o processamento é concluído, sem ingressos pela metade.
+- Falha no meio do cancelamento: nada é alterado. O evento continua publicado, os ingressos mantêm o status, e o organizador vê um erro e pode tentar de novo.
 - Tentativa por outro organizador: é recusada no servidor, sem alterar o evento.
 
 ### F07. Painel e encontros finais
@@ -555,8 +555,8 @@ graph TD
 - [ ] **XF-F03-F05-01** (R09, R10) — O código exibido em "Meus ingressos" exibe "Ingresso não confirmado" enquanto a compra está pendente e "Entrada liberada" depois de confirmada
 - [ ] **XF-F01-F06-01** (R13) — O cancelamento tentado por B, por participante e por visitante em evento de A é recusado, e o evento continua publicado
 - [ ] **XF-F02-F06-01** (R02, R11) — Uma edição enviada por página aberta antes do cancelamento é recusada, e o evento continua cancelado e com os dados anteriores
-- [ ] **XF-F03-F06-01** (R08, R11) — Uma compra com final 0003 cancelada antes de 30 segundos fica cancelada em até 10 segundos e continua cancelada 45 segundos após a compra
-- [ ] **XF-F03-F06-02** (R08, R11) — Uma compra com final 0004 cancelada antes de 30 segundos continua cancelada 45 segundos após a compra, sem passar a recusada
+- [ ] **XF-F03-F06-01** (R08, R11) — Uma compra com final 0003, em evento cancelado antes de 30 segundos da compra, fica cancelada em até 10 segundos e continua cancelada 45 segundos após a compra
+- [ ] **XF-F03-F06-02** (R08, R11) — Uma compra com final 0004, em evento cancelado antes de 30 segundos da compra, continua cancelada 45 segundos após a compra, sem passar a recusada
 - [ ] **XF-F03-F06-03** (R07, R11) — Com compras simultâneas ao cancelamento, 10 segundos depois não resta nenhum ingresso pendente ou confirmado no evento, e novas compras são recusadas
 - [ ] **XF-F03-F06-04** (R09, R11) — Depois do cancelamento, "Meus ingressos" mostra "estornado" para o ingresso que estava confirmado e "cancelado" para o que estava pendente
 - [ ] **XF-F01-F07-01** (R13) — O painel de um evento de A não é exibido nem devolvido a B, a participante ou a visitante, pelo endereço direto ou por requisição de dados
