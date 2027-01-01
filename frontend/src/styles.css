@@ -98,6 +98,12 @@ a {
   padding: 32px;
 }
 
+/* The routed page, which Angular inserts right after the outlet */
+.page > router-outlet + * {
+  display: grid;
+  gap: 24px;
+}
+
 /* Form */
 .form-panel {
   display: grid;

@@ -2,7 +2,7 @@
 
 Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o contrato fixo da API de parceiros, está em `docs/ENUNCIADO.md` e vence qualquer outro documento.
 
-**Situação:** ainda não há código de produto. Os comandos abaixo são o contrato que a primeira feature precisa entregar; até lá, os scripts não existem.
+**Situação:** a F01 entregou o ambiente, os gates, as contas e o acesso por papel. As demais features ainda não têm código; o andamento de cada uma está em `docs/prd_progress.json`.
 
 ## Comandos
 
@@ -11,7 +11,9 @@ Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o c
 | ------------------------------------------------------------ | ------------------------------------------------------------------------- |
 | `./scripts/up.sh`                                            | sobe tudo a partir de um clone limpo, com a seed, e imprime os endereços |
 | `./scripts/down.sh`                                          | derruba tudo que a subida iniciou, inclusive volumes                      |
+| `./scripts/seed.sh`                                          | repete a seed com o produto no ar, sem alterar o que já existe            |
 | `./scripts/gates.sh`                                         | roda todos os gates, testes automatizados incluídos                      |
+| `npm ci --prefix tools/api-types && npm run generate --prefix tools/api-types` | gera os tipos do Angular depois de mudar um arquivo de `api/` |
 | `python3 .claude/skills/follow-fcworkflow/scripts/status.py` | mostra a etapa atual e o próximo comando                                 |
 
 ## Regras do ambiente
@@ -23,6 +25,16 @@ Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o c
 - `.claude/` e `docs/` ficam fora do contexto de build, do lint e dos testes do produto.
 - A interface é exercitada em navegador de verdade; `playwright-cli` serve para isso.
 - Nenhuma chave real no repositório. As credenciais da seed são fictícias e ficam no README.
+
+## Estrutura do código
+
+- `backend/src/main/java/catraca/<contexto>/{domain,application,infrastructure,api}`: contextos `accounts` e `ticketing`, este ainda por criar. O `ArchitectureTest` confere as dependências.
+- `catraca/platform`: segurança, erros e entrega do Angular. `catraca/shared`: validação em Java puro, que o domínio pode usar.
+- Rota de organizador fica sob `/api/internal/organizer/`, que já exige o papel. Qualquer outra rota restrita precisa de regra própria em `SecurityConfig`, porque o padrão é público. Quem está na sessão chega ao controller com `@AuthenticationPrincipal AccountPrincipal`.
+- Tarefa agendada vai em configuração com `@ConditionalOnWebApplication`, para não rodar no `seed.sh`.
+- `api/*.yaml` é escrito antes do código. Os testes do backend conferem as respostas contra ele, e os tipos do Angular saem dele; `frontend/src/app/api/` nunca é editado à mão.
+- `frontend/src/app/features/<feature>/`: uma pasta por feature e rotas em `app.routes.ts`. O estilo base está em `styles.css`.
+- Migração: `backend/src/main/resources/db/migration/VAAAAMMDDHHMM__descricao.sql`.
 
 ## Regras do trabalho
 
@@ -71,6 +83,8 @@ O desenho aprovado está em `docs/design/catraca.pen`; cores e medidas em texto,
 | Feature: spec, plano e contrato                         | `docs/F<ID>-<slug>/{spec,plan,contract}.md` |
 | Feature: relatórios de avaliação                     | `docs/F<ID>-<slug>/eval-report-<data>.md`   |
 | Feature: diário da orquestração                      | `docs/F<ID>-<slug>/orchestration-<data>.md` |
+| Contrato da API interna                                 | `api/`                                      |
+| Backend e frontend                                      | `backend/` e `frontend/`                    |
 | Skills                                                  | `.claude/skills/`                           |
 
 ## Fluxo
