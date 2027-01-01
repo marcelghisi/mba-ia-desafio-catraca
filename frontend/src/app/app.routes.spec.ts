@@ -1,21 +1,16 @@
-import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { RouterTestingHarness } from '@angular/router/testing';
-import { routes } from './app.routes';
+import { openPage } from './testing/page';
+import { organizer } from './testing/accounts';
 
 describe('rotas', () => {
-  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter(routes)] }));
+  it('abre a vitrine em /', async () => {
+    const page = await openPage('/');
 
-  const textAt = async (url: string) => {
-    const harness = await RouterTestingHarness.create(url);
-    return harness.routeNativeElement?.textContent ?? '';
-  };
-
-  it('abre a página inicial em /', async () => {
-    expect(await textAt('/')).toContain('Ingressos para eventos pequenos');
+    expect(page.text()).toContain('Eventos');
   });
 
-  it('mostra o aviso em endereço inexistente', async () => {
-    expect(await textAt('/nao-existe')).toContain('Página não encontrada');
+  it.each(['/nao-existe', '/organizer/nao-existe'])('mostra o aviso em %s', async (url) => {
+    const page = await openPage(url, organizer);
+
+    expect(page.text()).toContain('Página não encontrada');
   });
 });

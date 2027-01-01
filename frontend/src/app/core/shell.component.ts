@@ -11,7 +11,7 @@ import { SessionService } from './session.service';
       <a class="brand" routerLink="/">Catraca</a>
       @if (user(); as user) {
         @if (user.role === 'ORGANIZER') {
-          <a routerLink="/organizer">Área de organizador</a>
+          <a routerLink="/organizer">Meus eventos</a>
         }
         <span class="person">{{ user.name }}</span>
         <button class="button-secondary" type="button" (click)="logout()">Sair</button>

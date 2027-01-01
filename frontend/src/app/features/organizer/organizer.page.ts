@@ -1,18 +1,48 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { components } from '../../api/accounts.api';
+import { RouterLink } from '@angular/router';
+import { components } from '../../api/events.api';
+import { dateText, EVENT_STATUS } from '../../core/event-format';
 import { UNEXPECTED_ERROR } from '../../core/messages';
 import { RestrictedComponent } from './restricted.component';
 
-type OrganizerProfile = components['schemas']['OrganizerProfile'];
+type EventSummary = components['schemas']['EventSummary'];
 
 @Component({
   selector: 'app-organizer-page',
-  imports: [RestrictedComponent],
+  imports: [RestrictedComponent, RouterLink],
   template: `
-    @if (profile(); as profile) {
-      <h1>Área de organizador</h1>
-      <p>Olá, {{ profile.name }}.</p>
+    @if (events(); as events) {
+      <div class="title-row">
+        <h1>Área de organizador</h1>
+        <a class="button" routerLink="/organizer/events/new">Criar evento</a>
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Evento</th>
+            <th scope="col">Data e hora</th>
+            <th scope="col">Situação</th>
+            <td></td>
+          </tr>
+        </thead>
+        <tbody>
+          @for (event of events; track event.id) {
+            <tr>
+              <td>{{ event.name }}</td>
+              <td class="nowrap">{{ dateText(event.startsAt) }}</td>
+              <td class="nowrap">
+                <span class="tag" [class]="status[event.status].tag">{{
+                  status[event.status].text
+                }}</span>
+              </td>
+              <td class="nowrap">
+                <a [routerLink]="['/organizer/events', event.id]">Gerenciar</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
     } @else if (restricted()) {
       <app-restricted />
     } @else if (error()) {
@@ -21,15 +51,17 @@ type OrganizerProfile = components['schemas']['OrganizerProfile'];
   `,
 })
 export class OrganizerPage {
-  protected readonly profile = signal<OrganizerProfile | null>(null);
+  protected readonly events = signal<EventSummary[] | null>(null);
   protected readonly restricted = signal(false);
   protected readonly error = signal('');
+  protected readonly dateText = dateText;
+  protected readonly status = EVENT_STATUS;
 
   constructor() {
     inject(HttpClient)
-      .get<OrganizerProfile>('/api/internal/organizer/profile')
+      .get<EventSummary[]>('/api/internal/organizer/events')
       .subscribe({
-        next: (profile) => this.profile.set(profile),
+        next: (events) => this.events.set(events),
         error: (failure: HttpErrorResponse) => {
           if (failure.status === 403) {
             this.restricted.set(true);

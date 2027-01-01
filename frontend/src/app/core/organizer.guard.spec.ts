@@ -1,6 +1,9 @@
 import { openPage } from '../testing/page';
 import { organizer, participant } from '../testing/accounts';
 
+const EVENTS = '/api/internal/organizer/events';
+const ADDRESSES = ['/organizer', '/organizer/events/new', '/organizer/events/algum-id'];
+
 describe('área de organizador', () => {
   it('leva o visitante ao login, guardando o endereço pedido', async () => {
     const page = await openPage('/organizer?x=1');
@@ -9,20 +12,27 @@ describe('área de organizador', () => {
     page.server.verify();
   });
 
-  it('mostra só o aviso ao participante, sem pedir dados da área', async () => {
-    const page = await openPage('/organizer', participant);
+  it.each(ADDRESSES)('leva o visitante de %s ao login, sem pedir dados', async (url) => {
+    const page = await openPage(url);
 
-    expect(page.path()).toBe('/organizer');
+    expect(page.path()).toBe(`/login?returnUrl=${encodeURIComponent(url)}`);
+    page.server.verify();
+  });
+
+  it.each(ADDRESSES)('mostra só o aviso ao participante em %s, sem pedir dados', async (url) => {
+    const page = await openPage(url, participant);
+
+    expect(page.path()).toBe(url);
     expect(page.text().trim()).toBe('Acesso restrito a organizadores.');
     page.server.verify();
   });
 
-  it('abre a área para o organizador, com o nome vindo da API', async () => {
+  it('abre a área para o organizador, com os eventos vindos da API', async () => {
     const page = await openPage('/organizer', organizer);
 
     page.server
-      .expectOne('/api/internal/organizer/profile')
-      .flush({ id: organizer.id, name: 'Nome da API', email: organizer.email });
+      .expectOne(EVENTS)
+      .flush([{ id: 'x', name: 'Nome da API', startsAt: '2027-02-06T14:00:00-03:00', status: 'DRAFT' }]);
     await page.settle();
 
     expect(page.text()).toContain('Área de organizador');
@@ -33,7 +43,7 @@ describe('área de organizador', () => {
     const page = await openPage('/organizer', organizer);
 
     page.server
-      .expectOne('/api/internal/organizer/profile')
+      .expectOne(EVENTS)
       .flush({ error: 'forbidden' }, { status: 403, statusText: 'Forbidden' });
     await page.settle();
 
@@ -44,7 +54,7 @@ describe('área de organizador', () => {
     const page = await openPage('/organizer', organizer);
 
     page.server
-      .expectOne('/api/internal/organizer/profile')
+      .expectOne(EVENTS)
       .flush({ error: 'unauthenticated' }, { status: 401, statusText: 'Unauthorized' });
     await page.settle();
 
