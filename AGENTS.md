@@ -38,6 +38,7 @@ Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o c
 
 O desenho aprovado está em `docs/design/catraca.pen`; cores e medidas em texto, na seção "Estilo base" de `docs/F01-base-contas-e-acesso/spec.md`.
 
+- **Não crie nada além do pedido:** nem tela, nem funcionalidade, nem campo, nem botão. As telas do produto são as do desenho, mais a página inicial provisória da F01 e a de endereço não encontrado. Se parecer que falta algo, não implemente: registre a dúvida no relatório e deixe a decisão para o usuário.
 - A tela tem só o que o enunciado, o PRD ou a spec pedem. Sem busca, filtro, paginação, "esqueci a senha", janela de confirmação, menu lateral ou imagem decorativa.
 - Visual claro e simples, com uma única cor de ação. Não crie cor, fonte ou componente novo se o estilo base já resolve.
 - Rótulos de status, mensagens de check-in e "Ingressos esgotados" são os do brief, letra por letra.
