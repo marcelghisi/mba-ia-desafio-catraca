@@ -1,4 +1,5 @@
 import { organizer } from '../../testing/accounts';
+import { numbers } from '../../testing/dashboard';
 import { draft } from '../../testing/events';
 import { openPage } from '../../testing/page';
 
@@ -8,6 +9,7 @@ describe('gestão do evento', () => {
   const PUBLICATION = { method: 'POST', url: `${EVENT}/publication` };
   const CANCELLATION = { method: 'POST', url: `${EVENT}/cancellation` };
   const EDITION = { method: 'PUT', url: EVENT };
+  const DASHBOARD = { method: 'GET', url: `${EVENT}/dashboard` };
 
   const manage = async (event: object, status = 200) => {
     const page = await openPage(ADDRESS, organizer);
@@ -15,7 +17,14 @@ describe('gestão do evento', () => {
       .expectOne({ method: 'GET', url: EVENT })
       .flush(event, { status, statusText: 'Resposta' });
     await page.settle();
+    if (status === 200) await answerDashboard(page);
     return page;
+  };
+  type Page = Awaited<ReturnType<typeof openPage>>;
+
+  const answerDashboard = async (page: Page, confirmed = numbers.confirmed) => {
+    page.server.expectOne(DASHBOARD).flush({ ...numbers, confirmed });
+    await page.settle();
   };
 
   it('mostra o rascunho com os campos preenchidos e a publicação', async () => {
@@ -42,8 +51,9 @@ describe('gestão do evento', () => {
     expect(page.text()).toContain('publicado');
     expect(page.headings()[0]).toBe(draft.name);
     expect(page.valueOf('name')).toBe('Ainda não salvo');
-    expect(page.headings()).toEqual([draft.name, 'Editar evento', 'Cancelar evento', 'Check-in']);
-    expect(page.buttons()).toEqual(['Salvar', 'Cancelar evento', 'Fazer check-in']);
+    expect(page.headings()).toEqual([draft.name, 'Editar evento', 'Check-in', 'Cancelar evento']);
+    expect(page.buttons()).toEqual(['Salvar', 'Fazer check-in', 'Cancelar evento']);
+    await answerDashboard(page);
     page.server.verify();
   });
 
@@ -184,9 +194,9 @@ describe('gestão do evento', () => {
   it('só oferece o cancelamento em evento publicado', async () => {
     const page = await manage(published);
 
-    expect(page.headings()).toEqual([draft.name, 'Editar evento', 'Cancelar evento', 'Check-in']);
+    expect(page.headings()).toEqual([draft.name, 'Editar evento', 'Check-in', 'Cancelar evento']);
     expect(page.text()).toContain('O cancelamento é irreversível.');
-    expect(page.buttons()).toEqual(['Salvar', 'Cancelar evento', 'Fazer check-in']);
+    expect(page.buttons()).toEqual(['Salvar', 'Fazer check-in', 'Cancelar evento']);
   });
 
   it('cancela com um pedido só e mostra o evento só para leitura', async () => {
@@ -206,6 +216,7 @@ describe('gestão do evento', () => {
     expect(page.buttons()).toEqual([]);
     expect(page.inputs()).toBe(0);
     expect(page.statuses()).toEqual([]);
+    await answerDashboard(page);
     page.server.verify();
   });
 
@@ -222,7 +233,7 @@ describe('gestão do evento', () => {
     expect(page.text()).toContain(CANCEL_FAILED);
     expect(page.text()).toContain('publicado');
     expect(page.valueOf('name')).toBe('Ainda não salvo');
-    expect(page.buttons()).toEqual(['Salvar', 'Cancelar evento', 'Fazer check-in']);
+    expect(page.buttons()).toEqual(['Salvar', 'Fazer check-in', 'Cancelar evento']);
     expect(page.disabledButtons()).toEqual([]);
 
     page.click('Cancelar evento');
@@ -285,5 +296,76 @@ describe('gestão do evento', () => {
 
     expect(page.text()).toContain('Algo deu errado. Tente de novo.');
     expect(page.buttons()).toEqual(['Publicar', 'Salvar']);
+  });
+
+  const failed = { status: 500, statusText: 'Erro' };
+  const invalid = { status: 422, statusText: 'Erro' };
+  const save = (page: Page) => page.submit({ name: 'Oficina' });
+  const publish = (page: Page) => page.click('Publicar');
+  const cancel = (page: Page) => page.click('Cancelar evento');
+
+  it.each([
+    ['salvar', draft, save, EDITION, draft],
+    ['publicar', draft, publish, PUBLICATION, published],
+    ['cancelar', published, cancel, CANCELLATION, { ...draft, status: 'CANCELLED' }],
+  ])('busca os números uma vez depois de %s', async (_, event, act, request, answer) => {
+    const page = await manage(event);
+
+    act(page);
+    const sent = page.server.expectOne(request);
+    await page.settle();
+    page.server.expectNone(DASHBOARD);
+    sent.flush(answer);
+    await page.settle();
+    await answerDashboard(page, 77);
+
+    expect(page.data()).toContain('77');
+    page.server.verify();
+  });
+
+  it.each([
+    ['dado inválido', draft, save, EDITION, invalid],
+    ['falha ao salvar', draft, save, EDITION, failed],
+    ['falha ao publicar', draft, publish, PUBLICATION, failed],
+    ['falha ao cancelar', published, cancel, CANCELLATION, failed],
+  ])('não busca os números depois de %s', async (_, event, act, request, refusal) => {
+    const page = await manage(event);
+
+    act(page);
+    page.server.expectOne(request).flush({ error: 'recusado' }, refusal);
+    await page.settle();
+
+    page.server.verify();
+  });
+
+  it('busca os números do evento já cancelado em outra aba', async () => {
+    const page = await manage(published);
+
+    cancel(page);
+    page.server
+      .expectOne(CANCELLATION)
+      .flush({ error: 'event_cancelled' }, { status: 409, statusText: 'Conflict' });
+    await page.settle();
+    page.server.expectOne({ method: 'GET', url: EVENT }).flush({ ...draft, status: 'CANCELLED' });
+    await page.settle();
+    await answerDashboard(page, 77);
+
+    expect(page.data()).toContain('77');
+    page.server.verify();
+  });
+
+  it('não perde o que foi digitado quando os números mudam', async () => {
+    const page = await manage(published);
+    page.type({ name: 'Ainda não salvo' });
+
+    page.click('Fazer check-in');
+    page.server
+      .expectOne({ method: 'POST', url: `${EVENT}/check-ins` })
+      .flush({ result: 'ADMITTED' });
+    await page.settle();
+    await answerDashboard(page, 77);
+
+    expect(page.data()).toContain('77');
+    expect(page.valueOf('name')).toBe('Ainda não salvo');
   });
 });

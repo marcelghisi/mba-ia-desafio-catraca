@@ -2,7 +2,7 @@
 
 Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o contrato fixo da API de parceiros, está em `docs/ENUNCIADO.md` e vence qualquer outro documento.
 
-**Situação:** a F01 entregou o ambiente, os gates, as contas e o acesso por papel; a F02, os eventos e a vitrine; a F03, a compra, o gateway simulado e "Meus ingressos"; a F04, a API de parceiros; a F05, o check-in; a F06, o cancelamento. A F07 ainda não tem código; o andamento de cada uma está em `docs/prd_progress.json`.
+**Situação:** a F01 entregou o ambiente, os gates, as contas e o acesso por papel; a F02, os eventos e a vitrine; a F03, a compra, o gateway simulado e "Meus ingressos"; a F04, a API de parceiros; a F05, o check-in; a F06, o cancelamento; a F07, o painel e os testes dos encontros entre elas. O andamento de cada uma está em `docs/prd_progress.json`.
 
 ## Comandos
 
@@ -36,6 +36,7 @@ Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o c
 - `CancelEvent` cancela o evento e, na mesma transação, muda os ingressos dele em um só `UPDATE`, com os status definidos em `TicketStatus.afterEventCancellation`. **Ordem dos bloqueios: sempre o evento e, depois, os ingressos.** Quem bloqueia um ingresso antes do evento abre caminho para deadlock com o cancelamento.
 - A resposta do gateway nasce gravada no ingresso e é aplicada por `ApplyGatewayAnswers`, só em ingresso `PENDING`. Quem mudar o status de um ingresso por outro motivo não precisa avisar o laço. `GATEWAY_SPEEDUP` existe só em `compose.gates.yaml`; o produto roda sempre nos prazos do brief.
 - Só `CheckInTicket` marca `tickets.checked_in`. Ele bloqueia o evento antes de ler o ingresso, nunca muda o status e não lê o comprador. O código vale como entrada: não vai para o log.
+- Número de painel só sai de `Dashboard`, no domínio, que define o que cada um conta a partir dos grupos de `TicketGroups`. Nenhum é guardado nem somado em SQL por status. `EventDashboard` lê evento e ingressos em uma transação `REPEATABLE READ`, sem bloquear nada. Na tela, toda ação que muda o evento ou os ingressos pede os números de novo.
 - "Agora" vem do `Clock` injetado, e toda data de evento é lida e mostrada no horário de São Paulo.
 - Tarefa agendada vai em configuração com `@ConditionalOnWebApplication`, para não rodar no `seed.sh`.
 - `api/*.yaml` é escrito antes do código. Os testes do backend conferem as respostas contra ele, e os tipos do Angular saem dele; `frontend/src/app/api/` nunca é editado à mão.

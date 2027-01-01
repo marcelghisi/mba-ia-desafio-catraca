@@ -1,4 +1,5 @@
 import { organizer } from '../../testing/accounts';
+import { numbers } from '../../testing/dashboard';
 import { draft } from '../../testing/events';
 import { openPage } from '../../testing/page';
 
@@ -7,11 +8,14 @@ describe('check-in', () => {
   const ADDRESS = `/organizer/events/${draft.id}`;
   const EVENT = `/api/internal${ADDRESS}`;
   const CHECK_IN = { method: 'POST', url: `${EVENT}/check-ins` };
+  const DASHBOARD = { method: 'GET', url: `${EVENT}/dashboard` };
   const ACTION = 'Fazer check-in';
 
   const open = async (status = 'PUBLISHED') => {
     const page = await openPage(ADDRESS, organizer);
     page.server.expectOne({ method: 'GET', url: EVENT }).flush({ ...draft, status });
+    await page.settle();
+    page.server.expectOne(DASHBOARD).flush(numbers);
     await page.settle();
     return page;
   };
@@ -47,6 +51,10 @@ describe('check-in', () => {
     );
     expect(page.valueOf('code')).toBe('K7M2Q9XA');
     expect(page.path()).toBe(ADDRESS);
+    page.server.expectOne(DASHBOARD).flush({ ...numbers, checkIns: 77 });
+    await page.settle();
+    expect(page.data()).toContain('77');
+    expect(page.statuses()).toEqual([message]);
   });
 
   it('mostra o erro do campo vazio, e nenhuma mensagem de check-in', async () => {
@@ -61,6 +69,7 @@ describe('check-in', () => {
 
     expect(page.errorOf('code')).toBe('Informe o código do ingresso.');
     expect(page.statuses()).toEqual([]);
+    page.server.expectNone(DASHBOARD);
 
     await answer(page, 'K7M2Q9XA', { result: 'ADMITTED' });
     expect(page.errorOf('code')).toBeUndefined();
@@ -73,6 +82,7 @@ describe('check-in', () => {
     await page.settle();
     expect(page.text()).toContain('Algo deu errado. Tente de novo.');
     expect(page.text()).not.toContain('Entrada liberada');
+    page.server.expectNone(DASHBOARD);
 
     await answer(page, 'K7M2Q9XA', { result: 'ADMITTED' });
     expect(page.text()).not.toContain('Algo deu errado. Tente de novo.');

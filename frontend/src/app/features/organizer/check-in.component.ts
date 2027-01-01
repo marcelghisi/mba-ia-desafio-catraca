@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { components } from '../../api/check-in.api';
@@ -69,6 +69,9 @@ export class CheckInComponent {
   /** Deals with the failures that change the whole page; false for the ones left to show here. */
   readonly refused = input.required<(failure: unknown) => Promise<boolean>>();
 
+  /** Any result, not only an entry: "Ingresso já utilizado" may come from an entry made in another tab. */
+  readonly answered = output<void>();
+
   protected readonly form = new FormGroup({ code: new FormControl('', { nonNullable: true }) });
   protected readonly result = signal<CheckInResult | null>(null);
   protected readonly invalidCode = signal(false);
@@ -91,6 +94,7 @@ export class CheckInComponent {
         ),
       );
       this.result.set(outcome.result);
+      this.answered.emit();
     } catch (failure) {
       if (failure instanceof HttpErrorResponse && failure.status === 422) {
         this.invalidCode.set(true);
