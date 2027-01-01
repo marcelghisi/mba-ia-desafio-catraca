@@ -34,6 +34,20 @@ Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o c
 - PR entra na `main` por merge commit, com aval do usuário. Sem squash e sem rebase.
 - Documentos em português; código e identificadores em inglês.
 
+## Regras de layout
+
+O desenho aprovado está em `docs/design/catraca.pen`; cores e medidas em texto, na seção "Estilo base" de `docs/F01-base-contas-e-acesso/spec.md`.
+
+- A tela tem só o que o enunciado, o PRD ou a spec pedem. Sem busca, filtro, paginação, "esqueci a senha", janela de confirmação, menu lateral ou imagem decorativa.
+- Visual claro e simples, com uma única cor de ação. Não crie cor, fonte ou componente novo se o estilo base já resolve.
+- Rótulos de status, mensagens de check-in e "Ingressos esgotados" são os do brief, letra por letra.
+- A vitrine é pública e é a página inicial. Comprar, "Meus ingressos" e a área de organizador exigem login.
+- Nenhuma fonte, imagem ou script é carregado de fora: o produto funciona sem internet depois de construído.
+- Não precisa de versão mobile nem de atualização em tempo real; recarregar a página basta.
+- Todo campo tem rótulo, e o erro aparece junto do campo.
+- Aparência não é critério de aceite e não vira item de contrato. O desenho nunca vence o enunciado.
+- Não altere o `.pen` durante a implementação de uma feature.
+
 ## Precedência entre regras
 
 - O enunciado vence sempre.
