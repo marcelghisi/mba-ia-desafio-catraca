@@ -1,5 +1,6 @@
 package catraca.ticketing.api;
 
+import static catraca.support.Burst.allAtOnce;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.http.HttpResponse;
@@ -9,10 +10,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.Test;
 
@@ -78,24 +75,46 @@ class PurchaseBurstTest extends EventApiTest {
         assertThat(reduced).as("without a reduction accepted there was no dispute").isPositive();
     }
 
-    private static int count(List<HttpResponse<String>> responses, int status) {
-        return (int) responses.stream().filter(response -> response.statusCode() == status).count();
+    @Test
+    void purchasesDuringCancellationLeaveNothingAlive() throws Exception {
+        ApiClient participant = newParticipant();
+        List<String> events = new ArrayList<>();
+        int sold = 0;
+        int refused = 0;
+
+        for (int round = 0; round < ROUNDS; round++) {
+            String event = createPublished(new EventDraft().with("capacity", PURCHASES));
+            events.add(event);
+            List<Callable<HttpResponse<String>>> requests = new ArrayList<>(
+                    Collections.nCopies(PURCHASES, () -> purchase(participant, event, "0001")));
+            requests.add(() -> owner.post(cancellationOf(event)));
+            Collections.shuffle(requests);
+
+            List<HttpResponse<String>> responses = allAtOnce(requests);
+
+            assertThat(count(responses, 200)).as("cancellation").isEqualTo(1);
+            assertThat(count(responses, 201) + count(responses, 404)).isEqualTo(PURCHASES);
+            assertThat(responses).filteredOn(response -> response.statusCode() == 404)
+                    .allSatisfy(late -> assertThat(late.body()).isEqualTo("{\"error\":\"event_not_available\"}"));
+            assertThat(ticketsOf(event)).hasSize(count(responses, 201));
+            assertNothingAlive(event);
+            assertThat(purchase(participant, event, "0001").statusCode()).isEqualTo(404);
+            sold += count(responses, 201);
+            refused += count(responses, 404);
+        }
+
+        assertThat(sold).as("without a purchase accepted there was no dispute").isPositive();
+        assertThat(refused).as("without a purchase refused there was no dispute").isPositive();
+        // In the gates the answers of 0001 are due within half a second, and the loop runs every 250 ms.
+        Thread.sleep(1_000);
+        events.forEach(this::assertNothingAlive);
     }
 
-    private static List<HttpResponse<String>> allAtOnce(List<Callable<HttpResponse<String>>> requests)
-            throws Exception {
-        CountDownLatch start = new CountDownLatch(1);
-        try (ExecutorService threads = Executors.newFixedThreadPool(requests.size())) {
-            List<Future<HttpResponse<String>>> sent = requests.stream().map(request -> threads.submit(() -> {
-                start.await();
-                return request.call();
-            })).toList();
-            start.countDown();
-            List<HttpResponse<String>> responses = new ArrayList<>();
-            for (Future<HttpResponse<String>> response : sent) {
-                responses.add(response.get());
-            }
-            return responses;
-        }
+    private void assertNothingAlive(String event) {
+        assertThat(ticketsOf(event)).extracting(ticket -> ticket.get("status")).isSubsetOf("CANCELLED", "REFUNDED");
+    }
+
+    private static int count(List<HttpResponse<String>> responses, int status) {
+        return (int) responses.stream().filter(response -> response.statusCode() == status).count();
     }
 }

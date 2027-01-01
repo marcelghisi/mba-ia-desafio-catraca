@@ -76,6 +76,19 @@ abstract class EventApiTest {
         return "{\"cardNumber\":\"" + cardNumber + "\"}";
     }
 
+    static HttpResponse<String> partnerPurchase(ApiClient partner, String eventId, String lastFour) {
+        return partner.postJsonWithoutCsrf(partnerPurchasesOf(eventId),
+                purchaseJson("ana@example.com", "400000000000" + lastFour));
+    }
+
+    static String purchaseJson(String buyerEmail, String cardNumber) {
+        return "{\"buyerEmail\":\"" + buyerEmail + "\",\"cardNumber\":\"" + cardNumber + "\"}";
+    }
+
+    static String partnerPurchasesOf(String eventId) {
+        return ApiClient.PARTNER_EVENTS + "/" + eventId + "/purchases";
+    }
+
     List<Map<String, Object>> ticketsOf(String eventId) {
         return db.sql("SELECT * FROM tickets WHERE event_id = ? ORDER BY created_at")
                 .param(UUID.fromString(eventId)).query().listOfRows();
@@ -86,7 +99,7 @@ abstract class EventApiTest {
                 .get("availableSeats").asInt();
     }
 
-    /** No action of the product cancels an event yet. */
+    /** Only the situation changes, without going through the cancellation of the product. */
     void cancelInDatabase(String id) {
         db.sql("UPDATE events SET status = 'CANCELLED' WHERE id = ?").param(UUID.fromString(id)).update();
     }
@@ -121,5 +134,9 @@ abstract class EventApiTest {
 
     static String publicationOf(String id) {
         return pathOf(id) + "/publication";
+    }
+
+    static String cancellationOf(String id) {
+        return pathOf(id) + "/cancellation";
     }
 }

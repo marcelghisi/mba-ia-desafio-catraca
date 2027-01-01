@@ -44,12 +44,15 @@ class ApplyGatewayAnswersTest {
     @Autowired
     JdbcClient db;
 
+    UUID buyer;
     Event event;
 
     @BeforeEach
     void emptyTheQueueAndCreateEvent() {
         db.sql("UPDATE tickets SET status = gateway_answer WHERE status = 'PENDING'").update();
         UUID organizer = db.sql("SELECT id FROM accounts WHERE email = 'organizador1@example.com'")
+                .query(UUID.class).single();
+        buyer = db.sql("SELECT id FROM accounts WHERE email = 'participante1@example.com'")
                 .query(UUID.class).single();
         event = createEvent.execute(organizer,
                 new Input("Show no bar", "2099-02-12T20:00", "Bar da Esquina", 1000, 15000));
@@ -117,10 +120,11 @@ class ApplyGatewayAnswersTest {
     private UUID ticket(TicketStatus status, String answer, Instant answerAt) {
         UUID id = UUID.randomUUID();
         db.sql("""
-                INSERT INTO tickets (id, event_id, code, status, price_paid_cents, gateway_answer, gateway_answer_at)
-                VALUES (?, ?, ?, ?, 15000, ?, ?)
+                INSERT INTO tickets (id, event_id, buyer_account_id, code, status, price_paid_cents, gateway_answer,
+                                     gateway_answer_at)
+                VALUES (?, ?, ?, ?, ?, 15000, ?, ?)
                 """)
-                .params(id, event.id(), TicketCode.draw().value(), status.name(), answer,
+                .params(id, event.id(), buyer, TicketCode.draw().value(), status.name(), answer,
                         answerAt.atOffset(ZoneOffset.UTC))
                 .update();
         return id;

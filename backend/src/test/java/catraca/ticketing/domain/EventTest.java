@@ -95,6 +95,25 @@ class EventTest {
     }
 
     @Test
+    void cancelsOnlyPublishedEvent() {
+        Event published = event(EventStatus.PUBLISHED);
+
+        assertThat(published.cancel())
+                .isEqualTo(new Event(published.id(), ORGANIZER, published.details(), EventStatus.CANCELLED));
+        assertThatExceptionOfType(EventNotPublished.class).isThrownBy(() -> event(EventStatus.DRAFT).cancel());
+        assertThatExceptionOfType(EventCancelled.class).isThrownBy(() -> event(EventStatus.CANCELLED).cancel());
+    }
+
+    @Test
+    void cancelsPublishedEventAfterItsStart() {
+        Event started = new Event(UUID.randomUUID(), ORGANIZER,
+                new EventDetails("Show no bar", NOW.minusSeconds(3_600), "Bar da Esquina", 5, 15000),
+                EventStatus.PUBLISHED);
+
+        assertThat(started.cancel().status()).isEqualTo(EventStatus.CANCELLED);
+    }
+
+    @Test
     void sellsOnlyPublishedEventWithFreeSeat() {
         for (EventStatus status : List.of(EventStatus.DRAFT, EventStatus.CANCELLED)) {
             assertThatExceptionOfType(EventNotAvailable.class).isThrownBy(() -> event(status).refuseIfNotOnSale(0));

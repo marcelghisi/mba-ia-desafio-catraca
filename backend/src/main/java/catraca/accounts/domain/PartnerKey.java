@@ -9,12 +9,12 @@ import java.util.HexFormat;
 public record PartnerKey(String partnerName, String hash) {
 
     public static PartnerKey of(String partnerName, String rawKey) {
-        return new PartnerKey(partnerName, sha256(rawKey));
+        return new PartnerKey(partnerName, hashOf(rawKey));
     }
 
-    private static String sha256(String value) {
+    public static String hashOf(String rawKey) {
         try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(rawKey.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest);
         } catch (NoSuchAlgorithmException impossible) {
             throw new IllegalStateException("Every Java runtime has SHA-256", impossible);
