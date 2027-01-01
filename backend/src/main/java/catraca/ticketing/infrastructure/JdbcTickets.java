@@ -6,12 +6,14 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 import catraca.ticketing.domain.Buyer;
+import catraca.ticketing.domain.BuyerEmail;
 import catraca.ticketing.domain.PaymentGateway;
 import catraca.ticketing.domain.Ticket;
 import catraca.ticketing.domain.TicketCode;
@@ -31,14 +33,16 @@ class JdbcTickets implements Tickets {
     @Override
     public boolean add(Ticket ticket) {
         return db.sql("""
-                INSERT INTO tickets (id, event_id, buyer_account_id, code, status, price_paid_cents, checked_in,
-                                     gateway_answer, gateway_answer_at)
-                VALUES (:id, :eventId, :buyer, :code, :status, :pricePaidCents, :checkedIn, :answer, :answerAt)
+                INSERT INTO tickets (id, event_id, buyer_account_id, buyer_email, code, status, price_paid_cents,
+                                     checked_in, gateway_answer, gateway_answer_at)
+                VALUES (:id, :eventId, :buyerAccount, :buyerEmail, :code, :status, :pricePaidCents, :checkedIn,
+                        :answer, :answerAt)
                 ON CONFLICT (code) DO NOTHING
                 """)
                 .param("id", ticket.id())
                 .param("eventId", ticket.eventId())
-                .param("buyer", ticket.buyer().accountId())
+                .param("buyerAccount", ticket.buyer().accountId())
+                .param("buyerEmail", ticket.buyer().email() == null ? null : ticket.buyer().email().value())
                 .param("code", ticket.code().value())
                 .param("status", ticket.status().name())
                 .param("pricePaidCents", ticket.pricePaidCents())
@@ -49,10 +53,17 @@ class JdbcTickets implements Tickets {
     }
 
     @Override
+    public Optional<Ticket> find(UUID id) {
+        return db.sql("SELECT * FROM tickets WHERE id = :id")
+                .param("id", id)
+                .query(JdbcTickets::toTicket)
+                .optional();
+    }
+
+    @Override
     public List<WithEvent> boughtBy(Buyer buyer) {
         return db.sql("""
-                SELECT t.id, t.event_id, t.buyer_account_id, t.code, t.status, t.price_paid_cents, t.checked_in,
-                       t.gateway_answer, t.gateway_answer_at, e.name AS event_name
+                SELECT t.*, e.name AS event_name
                 FROM tickets t JOIN events e ON e.id = t.event_id
                 WHERE t.buyer_account_id = :buyer
                 ORDER BY t.created_at DESC, t.id
@@ -86,10 +97,17 @@ class JdbcTickets implements Tickets {
     }
 
     private static WithEvent toTicketWithEvent(ResultSet row, int index) throws SQLException {
-        Ticket ticket = new Ticket(
+        return new WithEvent(toTicket(row, index), row.getString("event_name"));
+    }
+
+    /** The only mapper of a ticket: one that forgets {@code buyer_email} fails with what partners sell. */
+    private static Ticket toTicket(ResultSet row, int index) throws SQLException {
+        String buyerEmail = row.getString("buyer_email");
+        return new Ticket(
                 row.getObject("id", UUID.class),
                 row.getObject("event_id", UUID.class),
-                new Buyer(row.getObject("buyer_account_id", UUID.class)),
+                new Buyer(row.getObject("buyer_account_id", UUID.class),
+                        buyerEmail == null ? null : new BuyerEmail(buyerEmail)),
                 new TicketCode(row.getString("code")),
                 TicketStatus.valueOf(row.getString("status")),
                 row.getLong("price_paid_cents"),
@@ -97,6 +115,5 @@ class JdbcTickets implements Tickets {
                 new PaymentGateway.Answer(
                         TicketStatus.valueOf(row.getString("gateway_answer")),
                         row.getObject("gateway_answer_at", OffsetDateTime.class).toInstant()));
-        return new WithEvent(ticket, row.getString("event_name"));
     }
 }
