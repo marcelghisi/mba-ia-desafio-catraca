@@ -2,7 +2,7 @@
 
 Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o contrato fixo da API de parceiros, está em `docs/ENUNCIADO.md` e vence qualquer outro documento.
 
-**Situação:** a F01 entregou o ambiente, os gates, as contas e o acesso por papel. As demais features ainda não têm código; o andamento de cada uma está em `docs/prd_progress.json`.
+**Situação:** a F01 entregou o ambiente, os gates, as contas e o acesso por papel; a F02, os eventos e a vitrine. As demais features ainda não têm código; o andamento de cada uma está em `docs/prd_progress.json`.
 
 ## Comandos
 
@@ -28,9 +28,11 @@ Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o c
 
 ## Estrutura do código
 
-- `backend/src/main/java/catraca/<contexto>/{domain,application,infrastructure,api}`: contextos `accounts` e `ticketing`, este ainda por criar. O `ArchitectureTest` confere as dependências.
+- `backend/src/main/java/catraca/<contexto>/{domain,application,infrastructure,api}`: contextos `accounts` e `ticketing`. O `ArchitectureTest` confere as dependências.
 - `catraca/platform`: segurança, erros e entrega do Angular. `catraca/shared`: validação em Java puro, que o domínio pode usar.
 - Rota de organizador fica sob `/api/internal/organizer/`, que já exige o papel. Qualquer outra rota restrita precisa de regra própria em `SecurityConfig`, porque o padrão é público. Quem está na sessão chega ao controller com `@AuthenticationPrincipal AccountPrincipal`.
+- Operação sobre um evento começa por `Events.findForUpdate`, confere o dono e só depois, em outro comando, consulta `OccupiedSeats` (TD-02). `NoOccupiedSeats` devolve zero até existirem ingressos; quem os criar troca essa implementação.
+- "Agora" vem do `Clock` injetado, e toda data de evento é lida e mostrada no horário de São Paulo.
 - Tarefa agendada vai em configuração com `@ConditionalOnWebApplication`, para não rodar no `seed.sh`.
 - `api/*.yaml` é escrito antes do código. Os testes do backend conferem as respostas contra ele, e os tipos do Angular saem dele; `frontend/src/app/api/` nunca é editado à mão.
 - `frontend/src/app/features/<feature>/`: uma pasta por feature e rotas em `app.routes.ts`. O estilo base está em `styles.css`.
@@ -51,7 +53,7 @@ Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o c
 
 O desenho aprovado está em `docs/design/catraca.pen`; cores e medidas em texto, na seção "Estilo base" de `docs/F01-base-contas-e-acesso/spec.md`.
 
-- **Não crie nada além do pedido:** nem tela, nem funcionalidade, nem campo, nem botão. As telas do produto são as do desenho, mais a página inicial provisória da F01 e a de endereço não encontrado. Se parecer que falta algo, não implemente: registre a dúvida no relatório e deixe a decisão para o usuário.
+- **Não crie nada além do pedido:** nem tela, nem funcionalidade, nem campo, nem botão. As telas do produto são as do desenho, mais a de endereço não encontrado. Se parecer que falta algo, não implemente: registre a dúvida no relatório e deixe a decisão para o usuário.
 - A tela tem só o que o enunciado, o PRD ou a spec pedem. Sem busca, filtro, paginação, "esqueci a senha", janela de confirmação, menu lateral ou imagem decorativa.
 - Visual claro e simples, com uma única cor de ação. Não crie cor, fonte ou componente novo se o estilo base já resolve.
 - Rótulos de status, mensagens de check-in e "Ingressos esgotados" são os do brief, letra por letra.
