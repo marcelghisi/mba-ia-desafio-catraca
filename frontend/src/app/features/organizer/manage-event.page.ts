@@ -6,13 +6,14 @@ import { components } from '../../api/events.api';
 import { dateText, EVENT_STATUS, priceInput } from '../../core/event-format';
 import { UNEXPECTED_ERROR } from '../../core/messages';
 import { RestrictedComponent } from '../../core/restricted.component';
+import { CheckInComponent } from './check-in.component';
 import { EventFormComponent, TypedEvent } from './event-form.component';
 
 type Event = components['schemas']['Event'];
 
 @Component({
   selector: 'app-manage-event-page',
-  imports: [EventFormComponent, RestrictedComponent],
+  imports: [CheckInComponent, EventFormComponent, RestrictedComponent],
   template: `
     @if (refusal() === 'restricted') {
       <app-restricted area="organizadores" />
@@ -74,6 +75,13 @@ type Event = components['schemas']['Event'];
             </div>
           </section>
         }
+        @if (event.status !== 'DRAFT') {
+          <app-check-in
+            [eventId]="event.id"
+            [cancelled]="event.status === 'CANCELLED'"
+            [refused]="refused"
+          />
+        }
       }
     }
   `,
@@ -134,7 +142,7 @@ export class ManageEventPage {
   }
 
   /** Deals with the answers that change the whole page; false for the ones left to who asked. */
-  private async refused(failure: unknown): Promise<boolean> {
+  protected readonly refused = async (failure: unknown): Promise<boolean> => {
     switch (failure instanceof HttpErrorResponse ? failure.status : 0) {
       case 401: // The interceptor is already on the way to the login.
         return true;
@@ -150,5 +158,5 @@ export class ManageEventPage {
       default:
         return false;
     }
-  }
+  };
 }

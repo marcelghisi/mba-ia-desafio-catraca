@@ -1,0 +1,106 @@
+openapi: 3.0.3
+info:
+  title: Catraca, API interna de check-in
+  version: 1.0.0
+  description: >
+    Métodos que alteram estado exigem o cabeçalho X-XSRF-TOKEN com o valor do cookie XSRF-TOKEN,
+    entregue em qualquer resposta. Sem ele, a resposta é 403 com o erro forbidden.
+    As verificações seguem a ordem 401, 403, 404 e 422. Um corpo que não é JSON válido responde 422 antes de o
+    evento ser consultado.
+servers:
+  - url: /
+paths:
+  /api/internal/organizer/events/{eventId}/check-ins:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        description: identificador mal formado responde como evento inexistente
+        schema:
+          type: string
+    post:
+      operationId: checkInTicket
+      summary: Fazer o check-in de um ingresso
+      description: >
+        Só para o organizador dono do evento. As cinco situações respondem 200; a entrada só foi liberada quando
+        result é ADMITTED.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckIn"
+      responses:
+        "200":
+          description: a situação do código informado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckInOutcome"
+        "401":
+          description: unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: forbidden; papel sem permissão, ou token CSRF ausente ou inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: event_not_found; inexistente, de outro organizador ou com identificador mal formado, sem distinção
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: invalid_request, com code em fields; nada é marcado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    CheckIn:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          minLength: 1
+          description: código do ingresso; espaços nas pontas são descartados, e minúscula vale como maiúscula
+    CheckInResult:
+      type: string
+      description: a primeira situação verdadeira, na ordem da lista
+      enum: [INVALID_TICKET, EVENT_CANCELLED, NOT_CONFIRMED, ALREADY_USED, ADMITTED]
+    CheckInOutcome:
+      type: object
+      additionalProperties: false
+      required: [result]
+      properties:
+        result:
+          $ref: "#/components/schemas/CheckInResult"
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string
+        fields:
+          type: array
+          description: só aparece em invalid_request
+          items:
+            $ref: "#/components/schemas/FieldError"
+    FieldError:
+      type: object
+      additionalProperties: false
+      required: [field, code]
+      properties:
+        field:
+          type: string
+        code:
+          type: string
+          enum: [required, malformed]

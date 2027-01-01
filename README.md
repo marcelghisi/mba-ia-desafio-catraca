@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos, construído por agentes a partir de um brief de uma página. Desafio do MBA em Engenharia de Software com IA da Full Cycle ([enunciado](docs/ENUNCIADO.md)).
 
-> **Em construção.** Já existem o ambiente, as contas, o acesso por papel, os eventos, a vitrine, a compra e a API de parceiros. Check-in, cancelamento e painel chegam com as próximas features. Os trechos marcados como PENDENTE são preenchidos conforme elas entram na `main`.
+> **Em construção.** Já existem o ambiente, as contas, o acesso por papel, os eventos, a vitrine, a compra, a API de parceiros e o check-in. Cancelamento e painel chegam com as próximas features. Os trechos marcados como PENDENTE são preenchidos conforme elas entram na `main`.
 
 ## Como rodar
 
@@ -45,6 +45,7 @@ Chave de parceiro (`$KEY`): `parceiro1`, enviada no cabeçalho `X-Api-Key`.
 - **Compra**, a partir da vitrine: o participante informa o cartão em `/events/<id>/purchase` e recebe na hora um ingresso pendente, com código. O visitante entra antes e volta para a mesma página.
 - **Meus ingressos**, em `/tickets`: evento, status e código de cada ingresso da pessoa. Recarregue a página para ver a resposta do gateway.
 - **API de parceiros**, em `/api/partner`: lista os eventos à venda, vende ingressos sobre as mesmas vagas da vitrine e consulta o ingresso de qualquer canal.
+- **Check-in**, na página de gestão de um evento publicado: o organizador informa o código do ingresso e vê na hora se a entrada foi liberada. Cada ingresso entra uma única vez.
 
 A seed não cria eventos: entre como organizador e use "Criar evento". Datas e horas são sempre as de São Paulo.
 
