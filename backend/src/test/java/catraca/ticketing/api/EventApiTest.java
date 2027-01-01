@@ -86,7 +86,7 @@ abstract class EventApiTest {
                 .get("availableSeats").asInt();
     }
 
-    /** No action of the product cancels an event yet. */
+    /** Only the situation changes, without going through the cancellation of the product. */
     void cancelInDatabase(String id) {
         db.sql("UPDATE events SET status = 'CANCELLED' WHERE id = ?").param(UUID.fromString(id)).update();
     }
@@ -121,5 +121,9 @@ abstract class EventApiTest {
 
     static String publicationOf(String id) {
         return pathOf(id) + "/publication";
+    }
+
+    static String cancellationOf(String id) {
+        return pathOf(id) + "/cancellation";
     }
 }

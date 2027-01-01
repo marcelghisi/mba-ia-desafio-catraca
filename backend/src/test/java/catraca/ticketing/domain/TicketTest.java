@@ -42,6 +42,15 @@ class TicketTest {
     }
 
     @Test
+    void cancellationRefundsConfirmedAndCancelsPending() {
+        assertThat(TicketStatus.PENDING.afterEventCancellation()).isEqualTo(TicketStatus.CANCELLED);
+        assertThat(TicketStatus.CONFIRMED.afterEventCancellation()).isEqualTo(TicketStatus.REFUNDED);
+        for (TicketStatus settled : List.of(TicketStatus.DECLINED, TicketStatus.CANCELLED, TicketStatus.REFUNDED)) {
+            assertThat(settled.afterEventCancellation()).isEqualTo(settled);
+        }
+    }
+
+    @Test
     void codeUsesOnlyUnambiguousCharacters() {
         List<String> codes = Stream.generate(TicketCode::draw).limit(5_000).map(TicketCode::value).toList();
 

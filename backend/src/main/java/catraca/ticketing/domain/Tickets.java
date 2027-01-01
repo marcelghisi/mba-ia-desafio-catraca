@@ -2,6 +2,7 @@ package catraca.ticketing.domain;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 public interface Tickets {
 
@@ -18,6 +19,14 @@ public interface Tickets {
      * @return how many changed
      */
     int applyDueAnswers(Instant now, int limit);
+
+    /**
+     * Gives every ticket of a cancelled event the status it has after the cancellation. Starts only with the event
+     * already locked, so that no purchase comes in later.
+     *
+     * @return how many changed
+     */
+    int followCancellationOf(UUID eventId);
 
     record WithEvent(Ticket ticket, String eventName) {
     }

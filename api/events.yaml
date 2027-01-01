@@ -108,6 +108,26 @@ paths:
           $ref: "#/components/responses/EventNotFound"
         "409":
           $ref: "#/components/responses/EventCancelled"
+  /api/internal/organizer/events/{eventId}/cancellation:
+    parameters:
+      - $ref: "#/components/parameters/EventId"
+    post:
+      operationId: cancelEvent
+      summary: Cancelar evento
+      description: >
+        Só vale para evento publicado e não tem volta. Quando a resposta sai, os ingressos confirmados já estão
+        estornados e os pendentes, cancelados.
+      responses:
+        "200":
+          $ref: "#/components/responses/Event"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/EventNotFound"
+        "409":
+          $ref: "#/components/responses/CancellationRefused"
 components:
   parameters:
     EventId:
@@ -151,6 +171,12 @@ components:
             $ref: "#/components/schemas/Error"
     EventCancelled:
       description: event_cancelled
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    CancellationRefused:
+      description: event_not_published, em rascunho, ou event_cancelled, já cancelado; nada muda
       content:
         application/json:
           schema:

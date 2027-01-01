@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import catraca.platform.AccountPrincipal;
 import catraca.platform.ErrorBody;
+import catraca.ticketing.application.CancelEvent;
 import catraca.ticketing.application.CreateEvent;
 import catraca.ticketing.application.EditEvent;
 import catraca.ticketing.application.OrganizerEvents;
@@ -28,6 +29,7 @@ import catraca.ticketing.domain.Event;
 import catraca.ticketing.domain.EventCancelled;
 import catraca.ticketing.domain.EventDetails;
 import catraca.ticketing.domain.EventNotFound;
+import catraca.ticketing.domain.EventNotPublished;
 
 /** The role is required for the whole prefix, in SecurityConfig. Who owns the event is checked by each use case. */
 @RestController
@@ -38,13 +40,15 @@ class OrganizerEventController {
     private final CreateEvent createEvent;
     private final EditEvent editEvent;
     private final PublishEvent publishEvent;
+    private final CancelEvent cancelEvent;
 
     OrganizerEventController(OrganizerEvents organizerEvents, CreateEvent createEvent, EditEvent editEvent,
-            PublishEvent publishEvent) {
+            PublishEvent publishEvent, CancelEvent cancelEvent) {
         this.organizerEvents = organizerEvents;
         this.createEvent = createEvent;
         this.editEvent = editEvent;
         this.publishEvent = publishEvent;
+        this.cancelEvent = cancelEvent;
     }
 
     @GetMapping
@@ -74,6 +78,11 @@ class OrganizerEventController {
         return EventResponse.of(publishEvent.execute(organizer.accountId(), parse(eventId)));
     }
 
+    @PostMapping("/{eventId}/cancellation")
+    EventResponse cancel(@AuthenticationPrincipal AccountPrincipal organizer, @PathVariable String eventId) {
+        return EventResponse.of(cancelEvent.execute(organizer.accountId(), parse(eventId)));
+    }
+
     @ExceptionHandler
     ResponseEntity<ErrorBody> notFound(EventNotFound notFound) {
         return respond(HttpStatus.NOT_FOUND, "event_not_found");
@@ -82,6 +91,11 @@ class OrganizerEventController {
     @ExceptionHandler
     ResponseEntity<ErrorBody> cancelled(EventCancelled cancelled) {
         return respond(HttpStatus.CONFLICT, "event_cancelled");
+    }
+
+    @ExceptionHandler
+    ResponseEntity<ErrorBody> notPublished(EventNotPublished notPublished) {
+        return respond(HttpStatus.CONFLICT, "event_not_published");
     }
 
     /** The content type is fixed so that a browser asking for HTML still gets the JSON error. */
