@@ -55,6 +55,9 @@ O desenho aprovado está em `docs/design/catraca.pen`; cores e medidas em texto,
 - O enunciado vence sempre.
 - Nas camadas, vale a regra de DDD (`.agents/rules/architecture-ddd.md`): a infraestrutura depende do domínio, nunca o contrário. Isso prevalece sobre a frase oposta em "Architecture principles".
 - As rotas da API de parceiros não são versionadas: o contrato do enunciado é fixo.
+- Os agentes das skills do fluxo fazem commit e push na branch da feature e abrem o PR. Push e merge na `main`, só com aval do usuário.
+- O gate do projeto é `./scripts/gates.sh`, que roda em Docker os testes e as compilações dos dois lados. Ele substitui `mvn verify` e `npm test` na máquina.
+- A construção da imagem do produto pode pular os testes, porque eles rodam no `gates.sh`. Nos gates, nada é pulado.
 
 ## Mapa dos artefatos
 
@@ -136,6 +139,5 @@ Read and follow every rule file below before you change code; they are part of t
 5. Security requirements have test or implementation evidence.
 6. No secrets are hardcoded.
 7. No JPA entity is exposed by a REST endpoint; controllers contain no business rules.
-8. Never commit, push a branch, or open an MR from the sandbox — the **worker publishes** (ask first).
 
 <!-- isys:end fragment/conduct/quality-gate -->
