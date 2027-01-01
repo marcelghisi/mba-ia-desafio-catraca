@@ -27,7 +27,8 @@ import com.atlassian.oai.validator.report.SimpleValidationReportFormat;
 import com.atlassian.oai.validator.report.ValidationReport;
 
 /**
- * Talks to the running server the way a browser does, keeping cookies and sending the CSRF token back.
+ * Talks to the running server the way a browser does, keeping cookies and sending the CSRF token back, or the way a
+ * partner does, with the key and neither of those.
  * Every response is checked against the OpenAPI file that declares its route.
  */
 public final class ApiClient {
@@ -40,16 +41,30 @@ public final class ApiClient {
     public static final String ORGANIZER_EVENTS = "/api/internal/organizer/events";
     public static final String TICKETS = "/api/internal/tickets";
 
+    public static final String PARTNER_EVENTS = "/api/partner/events";
+    public static final String PARTNER_TICKETS = "/api/partner/tickets";
+
     private static final String UNDECLARED_ROUTE = "validation.request.path.missing";
     private static final List<OpenApiInteractionValidator> CONTRACTS = contracts();
 
     private final HttpClient http = HttpClient.newHttpClient();
     private final String baseUrl;
+    /** Null for whoever is not a partner. */
+    private final String apiKey;
     /** Concurrent because a burst sends many requests of the same person at once. */
     private final Map<String, String> cookies = new ConcurrentHashMap<>();
 
     public ApiClient(int port) {
+        this(port, null);
+    }
+
+    private ApiClient(int port, String apiKey) {
         this.baseUrl = "http://localhost:" + port;
+        this.apiKey = apiKey;
+    }
+
+    public static ApiClient partner(int port, String apiKey) {
+        return new ApiClient(port, apiKey);
     }
 
     /** A client that already has the CSRF cookie, as any page load gives. */
@@ -69,6 +84,11 @@ public final class ApiClient {
 
     public HttpResponse<String> postJsonWithoutCsrf(String path, String json) {
         return send("POST", path, "application/json", json, false);
+    }
+
+    /** @param contentType null to leave the header out */
+    public HttpResponse<String> postWithoutCsrf(String path, String contentType, String body) {
+        return send("POST", path, contentType, body, false);
     }
 
     public HttpResponse<String> post(String path) {
@@ -101,6 +121,9 @@ public final class ApiClient {
                 .method(method, body == null ? BodyPublishers.noBody() : BodyPublishers.ofString(body));
         if (contentType != null) {
             request.header("Content-Type", contentType);
+        }
+        if (apiKey != null) {
+            request.header("X-Api-Key", apiKey);
         }
         if (!cookies.isEmpty()) {
             request.header("Cookie", cookies.entrySet().stream()
