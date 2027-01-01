@@ -72,6 +72,66 @@ describe('gestão do evento', () => {
     expect(page.valueOf('priceCents')).toBe('150,00');
   });
 
+  it('avisa que salvou, e o aviso some na tentativa seguinte', async () => {
+    const page = await manage(draft);
+    expect(page.statuses()).toEqual([]);
+
+    page.submit({ name: 'Oficina' });
+    page.server.expectOne(EDITION).flush({ ...draft, name: 'Oficina' });
+    await page.settle();
+    expect(page.statuses()).toEqual(['Alterações salvas.']);
+
+    page.submit({ capacity: '0' });
+    const refused = page.server.expectOne(EDITION);
+    await page.settle();
+    expect(page.statuses()).toEqual([]);
+
+    refused.flush(
+      { error: 'invalid_request', fields: [{ field: 'capacity', code: 'too_small' }] },
+      { status: 422, statusText: 'Erro' },
+    );
+    await page.settle();
+    expect(page.errorOf('capacity')).toBe('Informe um número inteiro a partir de 1.');
+    expect(page.statuses()).toEqual([]);
+  });
+
+  it('não deixa o aviso de edição salva junto do erro ao publicar', async () => {
+    const page = await manage(draft);
+    const failPublication = async () => {
+      page.click('Publicar');
+      page.server
+        .expectOne(PUBLICATION)
+        .flush({ error: 'internal_error' }, { status: 500, statusText: 'Erro' });
+      await page.settle();
+    };
+    const saveEdition = async () => {
+      page.submit({});
+      page.server.expectOne(EDITION).flush(draft);
+      await page.settle();
+    };
+
+    await saveEdition();
+    expect(page.statuses()).toEqual(['Alterações salvas.']);
+
+    await failPublication();
+    expect(page.text()).toContain('Algo deu errado. Tente de novo.');
+    expect(page.statuses()).toEqual([]);
+
+    await saveEdition();
+    expect(page.text()).not.toContain('Algo deu errado. Tente de novo.');
+    expect(page.statuses()).toEqual(['Alterações salvas.']);
+  });
+
+  it('não avisa ao publicar', async () => {
+    const page = await manage(draft);
+
+    page.click('Publicar');
+    page.server.expectOne(PUBLICATION).flush({ ...draft, status: 'PUBLISHED' });
+    await page.settle();
+
+    expect(page.statuses()).toEqual([]);
+  });
+
   it('mostra o erro do campo e mantém o que foi digitado', async () => {
     const page = await manage(draft);
 

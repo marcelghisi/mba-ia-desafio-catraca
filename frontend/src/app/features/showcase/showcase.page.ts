@@ -33,6 +33,10 @@ type ShowcaseEvent = components['schemas']['ShowcaseEvent'];
               <td class="nowrap">{{ priceText(event.priceCents) }}</td>
               <td class="nowrap">{{ event.availableSeats }}</td>
             </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">Nenhum registro</td>
+            </tr>
           }
         </tbody>
       </table>

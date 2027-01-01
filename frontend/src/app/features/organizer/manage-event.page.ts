@@ -66,6 +66,12 @@ type Event = components['schemas']['Event'];
           <section class="panel">
             <h2>Editar evento</h2>
             <app-event-form action="Salvar" [event]="event" [send]="save" />
+            <!-- Always in the page, so that screen readers announce the text when it comes in. -->
+            <div role="status">
+              @if (saved()) {
+                <p class="notice notice-success">Alterações salvas.</p>
+              }
+            </div>
           </section>
         }
       }
@@ -82,6 +88,7 @@ export class ManageEventPage {
   protected readonly refusal = signal<'restricted' | 'not-found' | null>(null);
   protected readonly error = signal('');
   protected readonly publishing = signal(false);
+  protected readonly saved = signal(false);
   protected readonly dateText = dateText;
   protected readonly priceInput = priceInput;
   protected readonly status = EVENT_STATUS;
@@ -94,6 +101,7 @@ export class ManageEventPage {
     if (this.publishing()) return;
     this.publishing.set(true);
     this.error.set('');
+    this.saved.set(false);
     try {
       this.event.set(await firstValueFrom(this.http.post<Event>(`${this.url}/publication`, null)));
     } catch (failure) {
@@ -104,9 +112,12 @@ export class ManageEventPage {
   }
 
   protected readonly save = async (typed: TypedEvent): Promise<Event | null> => {
+    this.error.set('');
+    this.saved.set(false);
     try {
       const stored = await firstValueFrom(this.http.put<Event>(this.url, typed));
       this.event.set(stored);
+      this.saved.set(true);
       return stored;
     } catch (failure) {
       if (await this.refused(failure)) return null;

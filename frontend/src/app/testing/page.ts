@@ -59,7 +59,14 @@ export async function openPage(url: string, user: Account | null = null) {
     headings: () => texts('h1, h2'),
     buttons: () => texts('button'),
     data: () => texts('dd'),
+    /** What is announced as a status; an empty region says nothing. */
+    statuses: () => texts('[role="status"]').filter((text) => text !== ''),
     rows: () => [...page().querySelectorAll('tr')].map((row) => texts('th, td', row)),
+    /** How many columns each body row takes up. */
+    rowSpans: () =>
+      [...page().querySelectorAll<HTMLTableRowElement>('tbody tr')].map((row) =>
+        [...row.cells].reduce((columns, cell) => columns + cell.colSpan, 0),
+      ),
     linksTo: (text: string) =>
       [...page().querySelectorAll('a')]
         .filter((link) => link.textContent!.trim() === text)

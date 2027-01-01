@@ -40,6 +40,10 @@ type EventSummary = components['schemas']['EventSummary'];
                 <a [routerLink]="['/organizer/events', event.id]">Gerenciar</a>
               </td>
             </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">Nenhum registro</td>
+            </tr>
           }
         </tbody>
       </table>

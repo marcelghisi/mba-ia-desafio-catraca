@@ -22,6 +22,20 @@ describe('vitrine', () => {
     ]);
   });
 
+  it('mostra uma única linha quando não há eventos, só depois da resposta', async () => {
+    const page = await openPage('/');
+    expect(page.text()).not.toContain('Nenhum registro');
+
+    page.server.expectOne('/api/internal/events').flush([]);
+    await page.settle();
+
+    expect(page.rows()).toEqual([
+      ['Evento', 'Data e hora', 'Local', 'Preço', 'Vagas disponíveis'],
+      ['Nenhum registro'],
+    ]);
+    expect(page.rowSpans()).toEqual([5]);
+  });
+
   it('avisa quando a lista não pode ser carregada', async () => {
     const page = await openPage('/');
 
@@ -31,5 +45,6 @@ describe('vitrine', () => {
     await page.settle();
 
     expect(page.text()).toContain('Algo deu errado. Tente de novo.');
+    expect(page.text()).not.toContain('Nenhum registro');
   });
 });

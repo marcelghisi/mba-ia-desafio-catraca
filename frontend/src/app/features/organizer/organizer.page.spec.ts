@@ -33,6 +33,20 @@ describe('lista do organizador', () => {
     page.server.verify();
   });
 
+  it('mostra uma única linha quando não há eventos, só depois da resposta', async () => {
+    const page = await openPage('/organizer', organizer);
+    expect(page.text()).not.toContain('Nenhum registro');
+
+    page.server.expectOne('/api/internal/organizer/events').flush([]);
+    await page.settle();
+
+    expect(page.rows()).toEqual([
+      ['Evento', 'Data e hora', 'Situação', ''],
+      ['Nenhum registro'],
+    ]);
+    expect(page.rowSpans()).toEqual([4]);
+  });
+
   it('avisa quando a lista não pode ser carregada', async () => {
     const page = await openPage('/organizer', organizer);
 
@@ -42,5 +56,6 @@ describe('lista do organizador', () => {
     await page.settle();
 
     expect(page.text()).toContain('Algo deu errado. Tente de novo.');
+    expect(page.text()).not.toContain('Nenhum registro');
   });
 });
