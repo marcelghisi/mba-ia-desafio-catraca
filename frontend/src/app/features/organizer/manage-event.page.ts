@@ -6,13 +6,14 @@ import { components } from '../../api/events.api';
 import { dateText, EVENT_STATUS, priceInput } from '../../core/event-format';
 import { UNEXPECTED_ERROR } from '../../core/messages';
 import { RestrictedComponent } from '../../core/restricted.component';
+import { CancelEventComponent } from './cancel-event.component';
 import { EventFormComponent, TypedEvent } from './event-form.component';
 
 type Event = components['schemas']['Event'];
 
 @Component({
   selector: 'app-manage-event-page',
-  imports: [EventFormComponent, RestrictedComponent],
+  imports: [CancelEventComponent, EventFormComponent, RestrictedComponent],
   template: `
     @if (refusal() === 'restricted') {
       <app-restricted area="organizadores" />
@@ -73,6 +74,9 @@ type Event = components['schemas']['Event'];
               }
             </div>
           </section>
+          @if (event.status === 'PUBLISHED') {
+            <app-cancel-event [cancelling]="cancelling()" (requested)="cancel()" />
+          }
         }
       }
     }
@@ -88,6 +92,7 @@ export class ManageEventPage {
   protected readonly refusal = signal<'restricted' | 'not-found' | null>(null);
   protected readonly error = signal('');
   protected readonly publishing = signal(false);
+  protected readonly cancelling = signal(false);
   protected readonly saved = signal(false);
   protected readonly dateText = dateText;
   protected readonly priceInput = priceInput;
@@ -108,6 +113,22 @@ export class ManageEventPage {
       if (!(await this.refused(failure))) this.error.set(UNEXPECTED_ERROR);
     } finally {
       this.publishing.set(false);
+    }
+  }
+
+  protected async cancel(): Promise<void> {
+    if (this.cancelling()) return;
+    this.cancelling.set(true);
+    this.error.set('');
+    this.saved.set(false);
+    try {
+      this.event.set(await firstValueFrom(this.http.post<Event>(`${this.url}/cancellation`, null)));
+    } catch (failure) {
+      if (!(await this.refused(failure))) {
+        this.error.set('Não foi possível cancelar o evento. Tente de novo.');
+      }
+    } finally {
+      this.cancelling.set(false);
     }
   }
 
