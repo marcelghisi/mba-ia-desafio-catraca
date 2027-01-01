@@ -34,6 +34,12 @@ Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o c
 - PR entra na `main` por merge commit, com aval do usuário. Sem squash e sem rebase.
 - Documentos em português; código e identificadores em inglês.
 
+## Precedência entre regras
+
+- O enunciado vence sempre.
+- Nas camadas, vale a regra de DDD (`.agents/rules/architecture-ddd.md`): a infraestrutura depende do domínio, nunca o contrário. Isso prevalece sobre a frase oposta em "Architecture principles".
+- As rotas da API de parceiros não são versionadas: o contrato do enunciado é fixo.
+
 ## Mapa dos artefatos
 
 | Artefato | Caminho |
