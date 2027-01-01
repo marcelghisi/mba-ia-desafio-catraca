@@ -1,0 +1,2686 @@
+{
+  "version": "2.28",
+  "children": [
+    {
+      "type": "page",
+      "id": "page",
+      "name": "Catraca",
+      "children": [
+        {
+          "type": "frame",
+          "id": "gEyPX",
+          "x": 0,
+          "y": 0,
+          "name": "Estilo base",
+          "width": 1280,
+          "stroke": "$line",
+          "strokeWidth": 1,
+          "fill": "$surface",
+          "layout": "vertical",
+          "gap": 36,
+          "padding": 48,
+          "children": [
+            {
+              "type": "text",
+              "id": "U9dzT",
+              "name": "Título do estilo",
+              "fill": "$text",
+              "fontFamily": "$font",
+              "fontSize": 28,
+              "fontWeight": "600",
+              "lineHeight": 1.3,
+              "content": "Estilo base da Catraca"
+            },
+            {
+              "type": "frame",
+              "id": "daQQS",
+              "name": "Seção Cores",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "X1FTr",
+                  "name": "Título Cores",
+                  "fill": "$text",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "600",
+                  "lineHeight": 1.5,
+                  "content": "Cores"
+                },
+                {
+                  "type": "frame",
+                  "id": "KE4fC",
+                  "name": "Linha de cores",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "t8pUiX",
+                      "name": "Cor Fundo da página",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "XWpPY",
+                          "name": "Amostra",
+                          "width": 36,
+                          "height": 36,
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "fill": "$bg",
+                          "cornerRadius": "$radius"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "M72rOc",
+                          "name": "Nome da cor",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "yW3je",
+                              "name": "Uso",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Fundo da página"
+                            },
+                            {
+                              "type": "text",
+                              "id": "PIxcM",
+                              "name": "Hex",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "#F6F7F9"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "j3jxx",
+                      "name": "Cor Superfície",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "iRgQV",
+                          "name": "Amostra",
+                          "width": 36,
+                          "height": 36,
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "fill": "$surface",
+                          "cornerRadius": "$radius"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Yf079",
+                          "name": "Nome da cor",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lYRTm",
+                              "name": "Uso",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Superfície"
+                            },
+                            {
+                              "type": "text",
+                              "id": "BYRZh",
+                              "name": "Hex",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "#FFFFFF"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "V8DZFH",
+                      "name": "Cor Texto",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "FDhD6",
+                          "name": "Amostra",
+                          "width": 36,
+                          "height": 36,
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "fill": "$text",
+                          "cornerRadius": "$radius"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "j9hiQ1",
+                          "name": "Nome da cor",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "mWUYG",
+                              "name": "Uso",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Texto"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Wi97T",
+                              "name": "Hex",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "#1F2937"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "XAWPd",
+                      "name": "Cor Texto secundário",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "cPPlI",
+                          "name": "Amostra",
+                          "width": 36,
+                          "height": 36,
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "fill": "$text-muted",
+                          "cornerRadius": "$radius"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "P8OtE",
+                          "name": "Nome da cor",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vQHNZ",
+                              "name": "Uso",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Texto secundário"
+                            },
+                            {
+                              "type": "text",
+                              "id": "OO8dJ",
+                              "name": "Hex",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "#4B5563"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "g5ynX",
+                      "name": "Cor Divisória",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "w89CcN",
+                          "name": "Amostra",
+                          "width": 36,
+                          "height": 36,
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "fill": "$line",
+                          "cornerRadius": "$radius"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "V7bOj",
+                          "name": "Nome da cor",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "DIkSU",
+                              "name": "Uso",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Divisória"
+                            },
+                            {
+                              "type": "text",
+                              "id": "VyvMk",
+                              "name": "Hex",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "#D9DEE5"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ZQDUj",
+                  "name": "Linha de cores",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "oypro",
+                      "name": "Cor Borda de campo",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "c5P9N",
+                          "name": "Amostra",
+                          "width": 36,
+                          "height": 36,
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "fill": "$field-border",
+                          "cornerRadius": "$radius"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "IMQd7",
+                          "name": "Nome da cor",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "X3v0XF",
+                              "name": "Uso",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Borda de campo"
+                            },
+                            {
+                              "type": "text",
+                              "id": "iueoQ",
+                              "name": "Hex",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "#768294"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "U4UcU",
+                      "name": "Cor Ação principal",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "OWMlw",
+                          "name": "Amostra",
+                          "width": 36,
+                          "height": 36,
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "fill": "$accent",
+                          "cornerRadius": "$radius"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "QT3Ht",
+                          "name": "Nome da cor",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "w5olXp",
+                              "name": "Uso",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Ação principal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "xGy82",
+                              "name": "Hex",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "#0F6B63"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qK7kt",
+                      "name": "Cor Erro",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "StyKV",
+                          "name": "Amostra",
+                          "width": 36,
+                          "height": 36,
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "fill": "$danger",
+                          "cornerRadius": "$radius"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "iYlza",
+                          "name": "Nome da cor",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "HhlGN",
+                              "name": "Uso",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Erro"
+                            },
+                            {
+                              "type": "text",
+                              "id": "CW73E",
+                              "name": "Hex",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "#B42318"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UTGP0",
+                      "name": "Cor Fundo de erro",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "u5L5Cf",
+                          "name": "Amostra",
+                          "width": 36,
+                          "height": 36,
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "fill": "$danger-bg",
+                          "cornerRadius": "$radius"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GzgbW",
+                          "name": "Nome da cor",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "iPXbp",
+                              "name": "Uso",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Fundo de erro"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ZG7hw",
+                              "name": "Hex",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "#FDECEA"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Yg5IA",
+                      "name": "Cor Fundo de sucesso",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "v4FAao",
+                          "name": "Amostra",
+                          "width": 36,
+                          "height": 36,
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "fill": "$success-bg",
+                          "cornerRadius": "$radius"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "O59Hy",
+                          "name": "Nome da cor",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "nmZRg",
+                              "name": "Uso",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Fundo de sucesso"
+                            },
+                            {
+                              "type": "text",
+                              "id": "fR92s",
+                              "name": "Hex",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "#E3F6E9"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "W2Sh9b",
+              "name": "Seção Texto",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "AaAPH",
+                  "name": "Título Texto",
+                  "fill": "$text",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "600",
+                  "lineHeight": 1.5,
+                  "content": "Texto"
+                },
+                {
+                  "type": "text",
+                  "id": "RKpRV",
+                  "name": "Exemplo título",
+                  "fill": "$text",
+                  "fontFamily": "$font",
+                  "fontSize": 28,
+                  "fontWeight": "600",
+                  "lineHeight": 1.3,
+                  "content": "Título de página, 28 px"
+                },
+                {
+                  "type": "text",
+                  "id": "Ytg1P",
+                  "name": "Exemplo seção",
+                  "fill": "$text",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "600",
+                  "lineHeight": 1.5,
+                  "content": "Título de seção, 20 px"
+                },
+                {
+                  "type": "text",
+                  "id": "NsWlz",
+                  "name": "Exemplo corpo",
+                  "fill": "$text",
+                  "fontFamily": "$font",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.5,
+                  "content": "Texto e campos, 16 px"
+                },
+                {
+                  "type": "text",
+                  "id": "QZFax",
+                  "name": "Exemplo apoio",
+                  "fill": "$text-muted",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.5,
+                  "content": "Rótulos, tabela e mensagens, 14 px"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "aXQJz",
+              "name": "Seção Botões",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "BwWPH",
+                  "name": "Título Botões",
+                  "fill": "$text",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "600",
+                  "lineHeight": 1.5,
+                  "content": "Botões"
+                },
+                {
+                  "type": "frame",
+                  "id": "PV3Dv",
+                  "name": "Linha de botões",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "s6Kdiy",
+                      "name": "Botão principal",
+                      "height": 44,
+                      "fill": "$accent",
+                      "cornerRadius": "$radius",
+                      "reusable": true,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "iYTzr",
+                          "name": "Texto do botão",
+                          "fill": "$on-accent",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "lineHeight": 1.5,
+                          "content": "Entrar"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Gxpnl",
+                      "name": "Botão secundário",
+                      "height": 40,
+                      "stroke": "$field-border",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "$surface",
+                      "cornerRadius": "$radius",
+                      "reusable": true,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "gHW2z",
+                          "name": "Texto do botão secundário",
+                          "fill": "$text",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "lineHeight": 1.5,
+                          "content": "Sair"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "e0ccN",
+              "name": "Seção Campos",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "P7I66",
+                  "name": "Título Campos",
+                  "fill": "$text",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "600",
+                  "lineHeight": 1.5,
+                  "content": "Campos"
+                },
+                {
+                  "type": "frame",
+                  "id": "CI3Z9",
+                  "name": "Linha de campos",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Vumgu",
+                      "name": "Campo",
+                      "width": 336,
+                      "reusable": true,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "iRUpV",
+                          "name": "Rótulo",
+                          "fill": "$text",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "lineHeight": 1.5,
+                          "content": "E-mail"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KjZxg",
+                          "name": "Caixa",
+                          "width": "fill_container",
+                          "height": 44,
+                          "stroke": "$field-border",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "$surface",
+                          "cornerRadius": "$radius",
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "qKTPK",
+                              "name": "Valor",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "k4efxC",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Mensagem de erro",
+                          "enabled": false,
+                          "width": "fill_container(0)",
+                          "fill": "$danger",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.5,
+                          "content": "Erro",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "SasvJ",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo com erro",
+                      "descendants": {
+                        "KjZxg": {
+                          "stroke": "$danger",
+                          "strokeWidth": 2
+                        },
+                        "qKTPK": {
+                          "content": "sem-arroba"
+                        },
+                        "k4efxC": {
+                          "enabled": true,
+                          "content": "Informe um e-mail válido."
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "BD2k6",
+              "name": "Seção Avisos",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ejKHp",
+                  "name": "Título Avisos",
+                  "fill": "$text",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "600",
+                  "lineHeight": 1.5,
+                  "content": "Avisos"
+                },
+                {
+                  "type": "frame",
+                  "id": "MCqSd",
+                  "name": "Linha de avisos",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "H5CMn",
+                      "name": "Aviso de sucesso",
+                      "width": 336,
+                      "fill": "$success-bg",
+                      "cornerRadius": "$radius",
+                      "reusable": true,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "FIjLH",
+                          "name": "Texto do aviso de sucesso",
+                          "width": "fill_container",
+                          "fill": "$success",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.5,
+                          "content": "Conta criada. Entre para continuar.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PIWpx",
+                      "name": "Aviso de erro",
+                      "width": 336,
+                      "fill": "$danger-bg",
+                      "cornerRadius": "$radius",
+                      "reusable": true,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v8ALH",
+                          "name": "Texto do aviso de erro",
+                          "width": "fill_container",
+                          "fill": "$danger",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.5,
+                          "content": "E-mail ou senha incorretos.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "dIGB8",
+              "name": "Seção Status do ingresso",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "zxhGI",
+                  "name": "Título Status do ingresso",
+                  "fill": "$text",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "600",
+                  "lineHeight": 1.5,
+                  "content": "Status do ingresso"
+                },
+                {
+                  "type": "frame",
+                  "id": "EVwdP",
+                  "name": "Linha de status",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "AnBx7",
+                      "name": "Status pendente",
+                      "fill": "$pending-bg",
+                      "cornerRadius": "$radius",
+                      "reusable": true,
+                      "padding": [
+                        3,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "B8ShQm",
+                          "name": "Texto pendente",
+                          "fill": "$pending",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "lineHeight": 1.5,
+                          "content": "pendente"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pom83",
+                      "name": "Status confirmado",
+                      "fill": "$success-bg",
+                      "cornerRadius": "$radius",
+                      "reusable": true,
+                      "padding": [
+                        3,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "i8jQAD",
+                          "name": "Texto confirmado",
+                          "fill": "$success",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "lineHeight": 1.5,
+                          "content": "confirmado"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Y6tK6",
+                      "name": "Status recusado",
+                      "fill": "$danger-bg",
+                      "cornerRadius": "$radius",
+                      "reusable": true,
+                      "padding": [
+                        3,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "UsnC8",
+                          "name": "Texto recusado",
+                          "fill": "$danger",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "lineHeight": 1.5,
+                          "content": "recusado"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "I3g43",
+                      "name": "Status cancelado",
+                      "fill": "$neutral-bg",
+                      "cornerRadius": "$radius",
+                      "reusable": true,
+                      "padding": [
+                        3,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kvxpT",
+                          "name": "Texto cancelado",
+                          "fill": "$neutral",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "lineHeight": 1.5,
+                          "content": "cancelado"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "TxUOU",
+                      "name": "Status estornado",
+                      "fill": "$info-bg",
+                      "cornerRadius": "$radius",
+                      "reusable": true,
+                      "padding": [
+                        3,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "p7iYf",
+                          "name": "Texto estornado",
+                          "fill": "$info",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "lineHeight": 1.5,
+                          "content": "estornado"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "TiOuI",
+              "name": "Seção Tabela",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "c0Pwhp",
+                  "name": "Título Tabela",
+                  "fill": "$text",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "600",
+                  "lineHeight": 1.5,
+                  "content": "Tabela"
+                },
+                {
+                  "type": "frame",
+                  "id": "Lp3XY",
+                  "name": "Tabela de exemplo",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "cornerRadius": "$radius",
+                  "layout": "vertical",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "AdDst",
+                      "name": "Cabeçalho da tabela",
+                      "width": "fill_container",
+                      "height": 48,
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "strokeAlignment": "inner",
+                      "fill": "$bg",
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "s4cfUc",
+                          "name": "Célula",
+                          "width": "fill_container",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "P8mgbS",
+                              "name": "Texto da célula",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600",
+                              "lineHeight": 1.5,
+                              "content": "Evento"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Oo7eN",
+                          "name": "Célula",
+                          "width": "fill_container",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "SWh5I",
+                              "name": "Texto da célula",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600",
+                              "lineHeight": 1.5,
+                              "content": "Status"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "N6MSa8",
+                          "name": "Célula",
+                          "width": "fill_container",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "yevEg",
+                              "name": "Texto da célula",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600",
+                              "lineHeight": 1.5,
+                              "content": "Código"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v8L0rj",
+                      "name": "Linha da tabela",
+                      "width": "fill_container",
+                      "height": 48,
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "strokeAlignment": "inner",
+                      "fill": "$surface",
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "EBNAi",
+                          "name": "Célula",
+                          "width": "fill_container",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "MU24W",
+                              "name": "Texto da célula",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Evento de exemplo"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "m4gMc3",
+                          "name": "Célula",
+                          "width": "fill_container",
+                          "children": [
+                            {
+                              "id": "YgBlp",
+                              "type": "ref",
+                              "ref": "pom83",
+                              "name": "Status"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "mUr3z",
+                          "name": "Célula",
+                          "width": "fill_container",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "D98hHn",
+                              "name": "Texto da célula",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "K7M2Q9XA"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ASsc5",
+                      "name": "Linha da tabela",
+                      "width": "fill_container",
+                      "height": 48,
+                      "stroke": "$line",
+                      "strokeAlignment": "inner",
+                      "fill": "$surface",
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "skaAE",
+                          "name": "Célula",
+                          "width": "fill_container",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "TjFp5",
+                              "name": "Texto da célula",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Evento de exemplo"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "mQbR2",
+                          "name": "Célula",
+                          "width": "fill_container",
+                          "children": [
+                            {
+                              "id": "YxGii",
+                              "type": "ref",
+                              "ref": "AnBx7",
+                              "name": "Status"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cqUbX",
+                          "name": "Célula",
+                          "width": "fill_container",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JqdAw",
+                              "name": "Texto da célula",
+                              "fill": "$text",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "R4T8W3HZ"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "GRqA7",
+          "x": 1360,
+          "y": 0,
+          "name": "Cadastro",
+          "width": 1280,
+          "height": 720,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "pWldH",
+              "name": "Topo",
+              "width": "fill_container",
+              "height": 64,
+              "stroke": "$line",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "strokeAlignment": "inner",
+              "fill": "$surface",
+              "padding": [
+                0,
+                32
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "VjKvA",
+                  "name": "Marca",
+                  "fill": "$accent",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "700",
+                  "lineHeight": 1.5,
+                  "content": "Catraca"
+                },
+                {
+                  "type": "frame",
+                  "id": "COhWA",
+                  "name": "Sessão",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "R0f7KH",
+                      "name": "Link entrar",
+                      "fill": "$accent",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "lineHeight": 1.5,
+                      "content": "Entrar"
+                    },
+                    {
+                      "type": "text",
+                      "id": "W2cLF",
+                      "name": "Link criar conta",
+                      "fill": "$accent",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "lineHeight": 1.5,
+                      "content": "Criar conta"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "rmTwv",
+              "name": "Conteúdo",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                48,
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "H89Yy",
+                  "name": "Formulário",
+                  "width": 400,
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$radius",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": 32,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "wVBW1",
+                      "name": "Título da página",
+                      "fill": "$text",
+                      "fontFamily": "$font",
+                      "fontSize": 28,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "content": "Criar conta"
+                    },
+                    {
+                      "id": "M3qGp",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo Nome",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iRUpV": {
+                          "content": "Nome"
+                        },
+                        "qKTPK": {
+                          "content": ""
+                        }
+                      }
+                    },
+                    {
+                      "id": "O2jzg",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo E-mail",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iRUpV": {
+                          "content": "E-mail"
+                        },
+                        "qKTPK": {
+                          "content": ""
+                        }
+                      }
+                    },
+                    {
+                      "id": "NH9QH",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo Senha",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iRUpV": {
+                          "content": "Senha"
+                        },
+                        "qKTPK": {
+                          "content": ""
+                        }
+                      }
+                    },
+                    {
+                      "id": "ZuKjO",
+                      "type": "ref",
+                      "ref": "s6Kdiy",
+                      "name": "Botão Criar conta",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iYTzr": {
+                          "content": "Criar conta"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "X9S2B",
+          "x": 2720,
+          "y": 0,
+          "name": "Cadastro, campos inválidos",
+          "width": 1280,
+          "height": 720,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "ybNDT",
+              "name": "Topo",
+              "width": "fill_container",
+              "height": 64,
+              "stroke": "$line",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "strokeAlignment": "inner",
+              "fill": "$surface",
+              "padding": [
+                0,
+                32
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "VWLYl",
+                  "name": "Marca",
+                  "fill": "$accent",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "700",
+                  "lineHeight": 1.5,
+                  "content": "Catraca"
+                },
+                {
+                  "type": "frame",
+                  "id": "YKUsz",
+                  "name": "Sessão",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "LI4qk",
+                      "name": "Link entrar",
+                      "fill": "$accent",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "lineHeight": 1.5,
+                      "content": "Entrar"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Ombup",
+                      "name": "Link criar conta",
+                      "fill": "$accent",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "lineHeight": 1.5,
+                      "content": "Criar conta"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "uQhgV",
+              "name": "Conteúdo",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                48,
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "MOuAe",
+                  "name": "Formulário",
+                  "width": 400,
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$radius",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": 32,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "FecY2",
+                      "name": "Título da página",
+                      "fill": "$text",
+                      "fontFamily": "$font",
+                      "fontSize": 28,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "content": "Criar conta"
+                    },
+                    {
+                      "id": "YBrnd",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo Nome",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iRUpV": {
+                          "content": "Nome"
+                        },
+                        "KjZxg": {
+                          "stroke": "$danger",
+                          "strokeWidth": 2
+                        },
+                        "qKTPK": {
+                          "content": ""
+                        },
+                        "k4efxC": {
+                          "enabled": true,
+                          "content": "Informe o nome."
+                        }
+                      }
+                    },
+                    {
+                      "id": "BXKT8",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo E-mail",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iRUpV": {
+                          "content": "E-mail"
+                        },
+                        "KjZxg": {
+                          "stroke": "$danger",
+                          "strokeWidth": 2
+                        },
+                        "qKTPK": {
+                          "content": "sem-arroba"
+                        },
+                        "k4efxC": {
+                          "enabled": true,
+                          "content": "Informe um e-mail válido."
+                        }
+                      }
+                    },
+                    {
+                      "id": "n0tDf",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo Senha",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iRUpV": {
+                          "content": "Senha"
+                        },
+                        "KjZxg": {
+                          "stroke": "$danger",
+                          "strokeWidth": 2
+                        },
+                        "qKTPK": {
+                          "content": ""
+                        },
+                        "k4efxC": {
+                          "enabled": true,
+                          "content": "Informe a senha."
+                        }
+                      }
+                    },
+                    {
+                      "id": "z88Eg",
+                      "type": "ref",
+                      "ref": "s6Kdiy",
+                      "name": "Botão Criar conta",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iYTzr": {
+                          "content": "Criar conta"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Z14w1O",
+          "x": 4080,
+          "y": 0,
+          "name": "Cadastro, e-mail já cadastrado",
+          "width": 1280,
+          "height": 720,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "V6ADp",
+              "name": "Topo",
+              "width": "fill_container",
+              "height": 64,
+              "stroke": "$line",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "strokeAlignment": "inner",
+              "fill": "$surface",
+              "padding": [
+                0,
+                32
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ItBXZ",
+                  "name": "Marca",
+                  "fill": "$accent",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "700",
+                  "lineHeight": 1.5,
+                  "content": "Catraca"
+                },
+                {
+                  "type": "frame",
+                  "id": "PgZ4L",
+                  "name": "Sessão",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "l6MKoq",
+                      "name": "Link entrar",
+                      "fill": "$accent",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "lineHeight": 1.5,
+                      "content": "Entrar"
+                    },
+                    {
+                      "type": "text",
+                      "id": "dQWey",
+                      "name": "Link criar conta",
+                      "fill": "$accent",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "lineHeight": 1.5,
+                      "content": "Criar conta"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "zbLQ7",
+              "name": "Conteúdo",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                48,
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "h6OgS",
+                  "name": "Formulário",
+                  "width": 400,
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$radius",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": 32,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "pGZQw",
+                      "name": "Título da página",
+                      "fill": "$text",
+                      "fontFamily": "$font",
+                      "fontSize": 28,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "content": "Criar conta"
+                    },
+                    {
+                      "id": "rhFr6",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo Nome",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iRUpV": {
+                          "content": "Nome"
+                        },
+                        "qKTPK": {
+                          "content": "Pessoa Teste"
+                        }
+                      }
+                    },
+                    {
+                      "id": "K1swk",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo E-mail",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iRUpV": {
+                          "content": "E-mail"
+                        },
+                        "KjZxg": {
+                          "stroke": "$danger",
+                          "strokeWidth": 2
+                        },
+                        "qKTPK": {
+                          "content": "participante1@example.com"
+                        },
+                        "k4efxC": {
+                          "enabled": true,
+                          "content": "Este e-mail já tem uma conta."
+                        }
+                      }
+                    },
+                    {
+                      "id": "xEXjG",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo Senha",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iRUpV": {
+                          "content": "Senha"
+                        },
+                        "qKTPK": {
+                          "content": ""
+                        }
+                      }
+                    },
+                    {
+                      "id": "UX5mn",
+                      "type": "ref",
+                      "ref": "s6Kdiy",
+                      "name": "Botão Criar conta",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iYTzr": {
+                          "content": "Criar conta"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "JIgab",
+          "x": 1360,
+          "y": 800,
+          "name": "Login",
+          "width": 1280,
+          "height": 720,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "t8JBC",
+              "name": "Topo",
+              "width": "fill_container",
+              "height": 64,
+              "stroke": "$line",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "strokeAlignment": "inner",
+              "fill": "$surface",
+              "padding": [
+                0,
+                32
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "cvS5A",
+                  "name": "Marca",
+                  "fill": "$accent",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "700",
+                  "lineHeight": 1.5,
+                  "content": "Catraca"
+                },
+                {
+                  "type": "frame",
+                  "id": "nnZ4a",
+                  "name": "Sessão",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "BboLE",
+                      "name": "Link entrar",
+                      "fill": "$accent",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "lineHeight": 1.5,
+                      "content": "Entrar"
+                    },
+                    {
+                      "type": "text",
+                      "id": "M5wUCl",
+                      "name": "Link criar conta",
+                      "fill": "$accent",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "lineHeight": 1.5,
+                      "content": "Criar conta"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ZDOb6",
+              "name": "Conteúdo",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                48,
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "I1k1c",
+                  "name": "Formulário",
+                  "width": 400,
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$radius",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": 32,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "cpN4s",
+                      "name": "Título da página",
+                      "fill": "$text",
+                      "fontFamily": "$font",
+                      "fontSize": 28,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "content": "Entrar"
+                    },
+                    {
+                      "id": "lu5Gm",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo E-mail",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iRUpV": {
+                          "content": "E-mail"
+                        },
+                        "qKTPK": {
+                          "content": ""
+                        }
+                      }
+                    },
+                    {
+                      "id": "r2WOl",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo Senha",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iRUpV": {
+                          "content": "Senha"
+                        },
+                        "qKTPK": {
+                          "content": ""
+                        }
+                      }
+                    },
+                    {
+                      "id": "NF0We",
+                      "type": "ref",
+                      "ref": "s6Kdiy",
+                      "name": "Botão Entrar",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iYTzr": {
+                          "content": "Entrar"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "EHyyu",
+          "x": 2720,
+          "y": 800,
+          "name": "Login, conta criada",
+          "width": 1280,
+          "height": 720,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "IRMnI",
+              "name": "Topo",
+              "width": "fill_container",
+              "height": 64,
+              "stroke": "$line",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "strokeAlignment": "inner",
+              "fill": "$surface",
+              "padding": [
+                0,
+                32
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ED5fu",
+                  "name": "Marca",
+                  "fill": "$accent",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "700",
+                  "lineHeight": 1.5,
+                  "content": "Catraca"
+                },
+                {
+                  "type": "frame",
+                  "id": "G1KEH",
+                  "name": "Sessão",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "NbGeb",
+                      "name": "Link entrar",
+                      "fill": "$accent",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "lineHeight": 1.5,
+                      "content": "Entrar"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Oxw3b",
+                      "name": "Link criar conta",
+                      "fill": "$accent",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "lineHeight": 1.5,
+                      "content": "Criar conta"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Q6TU0",
+              "name": "Conteúdo",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                48,
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "wxx53",
+                  "name": "Formulário",
+                  "width": 400,
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$radius",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": 32,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "FAWin",
+                      "name": "Título da página",
+                      "fill": "$text",
+                      "fontFamily": "$font",
+                      "fontSize": 28,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "content": "Entrar"
+                    },
+                    {
+                      "id": "pQcdi",
+                      "type": "ref",
+                      "ref": "H5CMn",
+                      "name": "Aviso",
+                      "width": "fill_container"
+                    },
+                    {
+                      "id": "d08zME",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo E-mail",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iRUpV": {
+                          "content": "E-mail"
+                        },
+                        "qKTPK": {
+                          "content": ""
+                        }
+                      }
+                    },
+                    {
+                      "id": "FLgKf",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo Senha",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iRUpV": {
+                          "content": "Senha"
+                        },
+                        "qKTPK": {
+                          "content": ""
+                        }
+                      }
+                    },
+                    {
+                      "id": "vO4RR",
+                      "type": "ref",
+                      "ref": "s6Kdiy",
+                      "name": "Botão Entrar",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iYTzr": {
+                          "content": "Entrar"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "A1w6tI",
+          "x": 4080,
+          "y": 800,
+          "name": "Login, credenciais incorretas",
+          "width": 1280,
+          "height": 720,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "s3JFs",
+              "name": "Topo",
+              "width": "fill_container",
+              "height": 64,
+              "stroke": "$line",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "strokeAlignment": "inner",
+              "fill": "$surface",
+              "padding": [
+                0,
+                32
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "iUT0t",
+                  "name": "Marca",
+                  "fill": "$accent",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "700",
+                  "lineHeight": 1.5,
+                  "content": "Catraca"
+                },
+                {
+                  "type": "frame",
+                  "id": "w1tvO",
+                  "name": "Sessão",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "gysrP",
+                      "name": "Link entrar",
+                      "fill": "$accent",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "lineHeight": 1.5,
+                      "content": "Entrar"
+                    },
+                    {
+                      "type": "text",
+                      "id": "N4IBB0",
+                      "name": "Link criar conta",
+                      "fill": "$accent",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "lineHeight": 1.5,
+                      "content": "Criar conta"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "rvDdv",
+              "name": "Conteúdo",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                48,
+                0
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "hS4EO",
+                  "name": "Formulário",
+                  "width": 400,
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$radius",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": 32,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "WiVY4",
+                      "name": "Título da página",
+                      "fill": "$text",
+                      "fontFamily": "$font",
+                      "fontSize": 28,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "content": "Entrar"
+                    },
+                    {
+                      "id": "jLCBP",
+                      "type": "ref",
+                      "ref": "PIWpx",
+                      "name": "Aviso",
+                      "width": "fill_container"
+                    },
+                    {
+                      "id": "Yyi2X",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo E-mail",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iRUpV": {
+                          "content": "E-mail"
+                        },
+                        "qKTPK": {
+                          "content": "organizador1@example.com"
+                        }
+                      }
+                    },
+                    {
+                      "id": "D1tfyf",
+                      "type": "ref",
+                      "ref": "Vumgu",
+                      "name": "Campo Senha",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iRUpV": {
+                          "content": "Senha"
+                        },
+                        "qKTPK": {
+                          "content": ""
+                        }
+                      }
+                    },
+                    {
+                      "id": "DpyPj",
+                      "type": "ref",
+                      "ref": "s6Kdiy",
+                      "name": "Botão Entrar",
+                      "width": "fill_container",
+                      "descendants": {
+                        "iYTzr": {
+                          "content": "Entrar"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "E0t3B",
+          "x": 1360,
+          "y": 1600,
+          "name": "Área de organizador",
+          "width": 1280,
+          "height": 720,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "a2AlH",
+              "name": "Topo",
+              "width": "fill_container",
+              "height": 64,
+              "stroke": "$line",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "strokeAlignment": "inner",
+              "fill": "$surface",
+              "padding": [
+                0,
+                32
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "EDloy",
+                  "name": "Marca",
+                  "fill": "$accent",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "700",
+                  "lineHeight": 1.5,
+                  "content": "Catraca"
+                },
+                {
+                  "type": "frame",
+                  "id": "ED8gq",
+                  "name": "Sessão",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "z279qx",
+                      "name": "Nome da pessoa",
+                      "fill": "$text",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.5,
+                      "content": "organizador1"
+                    },
+                    {
+                      "id": "b6EP2g",
+                      "type": "ref",
+                      "ref": "Gxpnl",
+                      "name": "Sair"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "AQq1v",
+              "name": "Conteúdo",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                48,
+                160
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "oCoF7",
+                  "name": "Título da página",
+                  "fill": "$text",
+                  "fontFamily": "$font",
+                  "fontSize": 28,
+                  "fontWeight": "600",
+                  "lineHeight": 1.3,
+                  "content": "Área de organizador"
+                },
+                {
+                  "type": "text",
+                  "id": "huRMN",
+                  "name": "Identificação",
+                  "fill": "$text",
+                  "fontFamily": "$font",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.5,
+                  "content": "Você entrou como organizador1."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "R5XGtZ",
+          "x": 2720,
+          "y": 1600,
+          "name": "Acesso restrito",
+          "width": 1280,
+          "height": 720,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "rAMtF",
+              "name": "Topo",
+              "width": "fill_container",
+              "height": 64,
+              "stroke": "$line",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "strokeAlignment": "inner",
+              "fill": "$surface",
+              "padding": [
+                0,
+                32
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "xI0ir",
+                  "name": "Marca",
+                  "fill": "$accent",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "700",
+                  "lineHeight": 1.5,
+                  "content": "Catraca"
+                },
+                {
+                  "type": "frame",
+                  "id": "k8PMIu",
+                  "name": "Sessão",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "UwrcX",
+                      "name": "Nome da pessoa",
+                      "fill": "$text",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.5,
+                      "content": "participante1"
+                    },
+                    {
+                      "id": "oJ1U7",
+                      "type": "ref",
+                      "ref": "Gxpnl",
+                      "name": "Sair"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "udQct",
+              "name": "Conteúdo",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                48,
+                160
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "zkoqN",
+                  "name": "Título da página",
+                  "fill": "$text",
+                  "fontFamily": "$font",
+                  "fontSize": 28,
+                  "fontWeight": "600",
+                  "lineHeight": 1.3,
+                  "content": "Acesso restrito a organizadores."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variables": {
+    "bg": {
+      "type": "color",
+      "value": "#F6F7F9"
+    },
+    "surface": {
+      "type": "color",
+      "value": "#FFFFFF"
+    },
+    "text": {
+      "type": "color",
+      "value": "#1F2937"
+    },
+    "text-muted": {
+      "type": "color",
+      "value": "#4B5563"
+    },
+    "line": {
+      "type": "color",
+      "value": "#D9DEE5"
+    },
+    "field-border": {
+      "type": "color",
+      "value": "#768294"
+    },
+    "accent": {
+      "type": "color",
+      "value": "#0F6B63"
+    },
+    "on-accent": {
+      "type": "color",
+      "value": "#FFFFFF"
+    },
+    "danger": {
+      "type": "color",
+      "value": "#B42318"
+    },
+    "danger-bg": {
+      "type": "color",
+      "value": "#FDECEA"
+    },
+    "success": {
+      "type": "color",
+      "value": "#166534"
+    },
+    "success-bg": {
+      "type": "color",
+      "value": "#E3F6E9"
+    },
+    "pending": {
+      "type": "color",
+      "value": "#854D0E"
+    },
+    "pending-bg": {
+      "type": "color",
+      "value": "#FEF3C7"
+    },
+    "neutral": {
+      "type": "color",
+      "value": "#374151"
+    },
+    "neutral-bg": {
+      "type": "color",
+      "value": "#E5E7EB"
+    },
+    "info": {
+      "type": "color",
+      "value": "#1E40AF"
+    },
+    "info-bg": {
+      "type": "color",
+      "value": "#DFEAFE"
+    },
+    "font": {
+      "type": "string",
+      "value": "Inter"
+    },
+    "radius": {
+      "type": "number",
+      "value": 6
+    }
+  },
+  "fileToken": "4b0e8ddb-d94d-42e2-aa86-be30f450b1a4"
+}
