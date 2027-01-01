@@ -59,9 +59,11 @@ class SeedAccountsTest {
             assertThat(encoder.matches((String) row.get("name"), hash)).isTrue();
         });
         // printf parceiro1 | shasum -a 256
-        assertThat(rows("SELECT name, key_hash FROM partner_keys")).containsExactly(Map.of(
-                "name", "parceiro1",
+        assertThat(rows("SELECT key_hash FROM partner_keys")).containsExactly(Map.of(
                 "key_hash", "5de95476cc25eb045dcfc10baa136400ec32d2ad9c64e58886082a9e67dd3738"));
+        assertThat(List.of(rows("SELECT * FROM accounts"), rows("SELECT * FROM partner_keys")))
+                .allSatisfy(table -> assertThat(table).isNotEmpty().allSatisfy(row -> assertThat(row.values())
+                        .noneMatch(value -> String.valueOf(value).toLowerCase().contains("parceiro1"))));
     }
 
     private List<Map<String, Object>> rows(String sql) {

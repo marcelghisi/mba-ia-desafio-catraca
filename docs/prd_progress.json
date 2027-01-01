@@ -9,11 +9,11 @@
       "wave": 1,
       "dependencies": [],
       "status": "fail",
-      "cycles": 0,
+      "cycles": 1,
       "failure_reason": "1 contract item(s) failed; first: CLI-SEED-02 — chave de parceiro gravada em texto em partner_keys.name",
       "report_path": "docs/F01-base-contas-e-acesso/eval-report-2027-01-01T02-32-47Z.md",
       "started_at": "2027-01-01T02:10:52Z",
-      "updated_at": "2027-01-01T02:38:40Z",
+      "updated_at": "2027-01-01T02:39:42Z",
       "completed_at": null
     },
     "F02": {

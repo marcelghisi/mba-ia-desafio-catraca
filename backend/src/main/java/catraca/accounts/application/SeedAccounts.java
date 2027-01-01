@@ -30,7 +30,9 @@ public class SeedAccounts {
             new Seed("organizador1", Role.ORGANIZER),
             new Seed("organizador2", Role.ORGANIZER),
             new Seed("participante1", Role.PARTICIPANT));
-    private static final String PARTNER = "parceiro1";
+    /** Stored in plain text, so it must never contain the key. */
+    private static final String PARTNER_NAME = "Parceiro de demonstração";
+    private static final String PARTNER_KEY = "parceiro1";
 
     private final Accounts accounts;
     private final PartnerKeys partnerKeys;
@@ -44,7 +46,7 @@ public class SeedAccounts {
 
     public void execute() {
         long created = ACCOUNTS.stream().filter(this::createIfAbsent).count();
-        partnerKeys.addIfAbsent(PartnerKey.of(PARTNER, PARTNER));
+        partnerKeys.addIfAbsent(PartnerKey.of(PARTNER_NAME, PARTNER_KEY));
         log.info("Seed finished: {} of {} accounts created", created, ACCOUNTS.size());
     }
 
