@@ -347,7 +347,7 @@ CREATE TABLE partner_keys (
 | `organizador2` | `organizador2@example.com` | igual ao nome | `ORGANIZER` | organizador B |
 | `participante1` | `participante1@example.com` | igual ao nome | `PARTICIPANT` | participante da seed |
 
-A chave de parceiro é `parceiro1`, com o nome de parceiro `parceiro1`.
+A chave de parceiro é `parceiro1`, com o nome de parceiro `Parceiro de demonstração`. O nome fica em texto no banco, então nunca repete a chave.
 
 O modo só seed não pode iniciar o servidor HTTP nem tarefas agendadas que outras features venham a criar.
 
