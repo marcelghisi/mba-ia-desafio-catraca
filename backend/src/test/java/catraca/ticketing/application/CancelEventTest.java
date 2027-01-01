@@ -10,7 +10,9 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +20,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import catraca.ticketing.domain.Event;
 import catraca.ticketing.domain.EventDetails.Input;
@@ -25,6 +29,7 @@ import catraca.ticketing.domain.EventStatus;
 import catraca.ticketing.domain.TicketCode;
 import catraca.ticketing.domain.TicketStatus;
 import catraca.ticketing.domain.Tickets;
+import catraca.ticketing.infrastructure.GatewayAnswerLoop;
 
 /** Without a web server the gateway loop does not run by itself, so each test decides when an answer is applied. */
 @SpringBootTest(webEnvironment = WebEnvironment.NONE)
@@ -50,6 +55,9 @@ class CancelEventTest {
 
     @Autowired
     JdbcClient db;
+
+    @Autowired
+    PlatformTransactionManager transactions;
 
     @MockitoSpyBean
     Tickets tickets;
@@ -135,6 +143,49 @@ class CancelEventTest {
         applyGatewayAnswers.execute();
 
         assertThat(overdue).allSatisfy(id -> assertThat(statusOf(id)).isEqualTo("CANCELLED"));
+    }
+
+    @Test
+    void gatewayAnswerBeingAppliedIsNotLost() {
+        UUID approved = ticket(event, TicketStatus.PENDING, "CONFIRMED", OVERDUE);
+        UUID declined = ticket(event, TicketStatus.PENDING, "DECLINED", OVERDUE);
+
+        CompletableFuture<Event> cancellation = new TransactionTemplate(transactions).execute(open -> {
+            applyGatewayAnswers.execute();
+            CompletableFuture<Event> started = CompletableFuture.supplyAsync(
+                    () -> cancelEvent.execute(organizer, event));
+            Awaitility.await("cancellation waiting for the tickets").until(this::someoneWaitsForALock);
+            return started;
+        });
+        cancellation.join();
+
+        assertThat(statusOf(approved)).isEqualTo("REFUNDED");
+        assertThat(statusOf(declined)).isEqualTo("DECLINED");
+    }
+
+    @Test
+    void concurrentAnswersAndCancellationLeaveNothingAlive() {
+        GatewayAnswerLoop loop = new GatewayAnswerLoop(applyGatewayAnswers);
+
+        for (int round = 0; round < 10; round++) {
+            UUID disputed = published();
+            for (int i = 0; i < 50; i++) {
+                ticket(disputed, TicketStatus.PENDING, i % 2 == 0 ? "CONFIRMED" : "DECLINED", OVERDUE);
+            }
+
+            // A deadlock would fail one of the two, and join would throw it.
+            CompletableFuture.allOf(CompletableFuture.runAsync(loop::applyAllDue),
+                    CompletableFuture.runAsync(() -> cancelEvent.execute(organizer, disputed))).join();
+            applyGatewayAnswers.execute();
+
+            assertThat(db.sql("SELECT DISTINCT status FROM tickets WHERE event_id = ?").param(disputed)
+                    .query(String.class).list())
+                    .isNotEmpty().isSubsetOf("CANCELLED", "REFUNDED", "DECLINED");
+        }
+    }
+
+    private boolean someoneWaitsForALock() {
+        return db.sql("SELECT EXISTS (SELECT 1 FROM pg_locks WHERE NOT granted)").query(Boolean.class).single();
     }
 
     private UUID published() {
