@@ -1,0 +1,188 @@
+openapi: 3.0.3
+info:
+  title: Catraca, API de parceiros
+  version: 1.0.0
+  description: >
+    Contrato fixo do brief, sem versão no endereço, sessão nem CSRF. Toda rota exige o cabeçalho X-Api-Key.
+    As verificações seguem a ordem 401, 422, 404 e 409.
+servers:
+  - url: /
+security:
+  - partnerKey: []
+paths:
+  /api/partner/events:
+    get:
+      operationId: listEventsOnSale
+      summary: Eventos à venda
+      description: Publicados e não cancelados, da data mais próxima para a mais distante.
+      responses:
+        "200":
+          description: eventos à venda; sem nenhum, lista vazia
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EventOnSale"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/partner/events/{eventId}/purchases:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        description: identificador mal formado responde como evento inexistente
+        schema:
+          type: string
+    post:
+      operationId: purchaseAsPartner
+      summary: Comprar um ingresso
+      description: >
+        Responde sem esperar o gateway: o ingresso nasce sempre pending. Ele não é vinculado a nenhuma conta, mesmo
+        que o e-mail seja o de uma.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartnerPurchase"
+      responses:
+        "202":
+          description: o ingresso criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchasedTicket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: event_not_available; inexistente, em rascunho, cancelado ou com identificador mal formado, sem distinção
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: sold_out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: invalid_request; campo faltando ou inválido, ou corpo que não é um objeto JSON; nada é gravado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/partner/tickets/{ticketId}:
+    parameters:
+      - name: ticketId
+        in: path
+        required: true
+        description: identificador mal formado responde como ingresso inexistente
+        schema:
+          type: string
+    get:
+      operationId: findTicket
+      summary: Consultar um ingresso
+      description: De qualquer canal de venda.
+      responses:
+        "200":
+          description: o ingresso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketState"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: ticket_not_found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  securitySchemes:
+    partnerKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+  responses:
+    Unauthorized:
+      description: unauthorized; chave ausente ou inválida, antes de qualquer outra verificação
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    EventOnSale:
+      type: object
+      additionalProperties: false
+      required: [id, name, startsAt, priceCents, availableSeats]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+          description: no horário de São Paulo
+        priceCents:
+          type: integer
+          format: int64
+          minimum: 1
+        availableSeats:
+          type: integer
+          minimum: 0
+          description: lotação menos pendentes e confirmados
+    PartnerPurchase:
+      type: object
+      description: campos a mais são ignorados
+      required: [buyerEmail, cardNumber]
+      properties:
+        buyerEmail:
+          type: string
+          maxLength: 254
+        cardNumber:
+          type: string
+          pattern: '^[0-9]{16}$'
+          description: exatamente 16 dígitos; nunca é gravado
+    PurchasedTicket:
+      type: object
+      additionalProperties: false
+      required: [ticketId, code, status]
+      properties:
+        ticketId:
+          type: string
+        code:
+          type: string
+          minLength: 8
+          maxLength: 8
+        status:
+          type: string
+          enum: [pending]
+    TicketState:
+      type: object
+      additionalProperties: false
+      required: [ticketId, code, eventId, status, checkedIn]
+      properties:
+        ticketId:
+          type: string
+        code:
+          type: string
+          minLength: 8
+          maxLength: 8
+        eventId:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed, declined, cancelled, refunded]
+        checkedIn:
+          type: boolean
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string

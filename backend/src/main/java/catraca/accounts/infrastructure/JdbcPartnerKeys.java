@@ -22,4 +22,12 @@ class JdbcPartnerKeys implements PartnerKeys {
                 .param("hash", key.hash())
                 .update();
     }
+
+    @Override
+    public boolean contains(String hash) {
+        return db.sql("SELECT EXISTS (SELECT 1 FROM partner_keys WHERE key_hash = :hash)")
+                .param("hash", hash)
+                .query(Boolean.class)
+                .single();
+    }
 }
