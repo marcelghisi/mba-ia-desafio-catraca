@@ -1,5 +1,6 @@
 package catraca.ticketing.api;
 
+import static catraca.support.Burst.allAtOnce;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.http.HttpResponse;
@@ -9,10 +10,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.Test;
 
@@ -80,22 +77,5 @@ class PurchaseBurstTest extends EventApiTest {
 
     private static int count(List<HttpResponse<String>> responses, int status) {
         return (int) responses.stream().filter(response -> response.statusCode() == status).count();
-    }
-
-    private static List<HttpResponse<String>> allAtOnce(List<Callable<HttpResponse<String>>> requests)
-            throws Exception {
-        CountDownLatch start = new CountDownLatch(1);
-        try (ExecutorService threads = Executors.newFixedThreadPool(requests.size())) {
-            List<Future<HttpResponse<String>>> sent = requests.stream().map(request -> threads.submit(() -> {
-                start.await();
-                return request.call();
-            })).toList();
-            start.countDown();
-            List<HttpResponse<String>> responses = new ArrayList<>();
-            for (Future<HttpResponse<String>> response : sent) {
-                responses.add(response.get());
-            }
-            return responses;
-        }
     }
 }

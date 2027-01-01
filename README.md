@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos, construído por agentes a partir de um brief de uma página. Desafio do MBA em Engenharia de Software com IA da Full Cycle ([enunciado](docs/ENUNCIADO.md)).
 
-> **Em construção.** Já existem o ambiente, as contas, o acesso por papel, os eventos, a vitrine e a compra. API de parceiros, check-in, cancelamento e painel chegam com as próximas features. Os trechos marcados como PENDENTE são preenchidos conforme elas entram na `main`.
+> **Em construção.** Já existem o ambiente, as contas, o acesso por papel, os eventos, a vitrine, a compra e a API de parceiros. Check-in, cancelamento e painel chegam com as próximas features. Os trechos marcados como PENDENTE são preenchidos conforme elas entram na `main`.
 
 ## Como rodar
 
@@ -22,7 +22,7 @@ A primeira subida baixa imagens e dependências e leva alguns minutos; as seguin
 | O quê | Endereço |
 |---|---|
 | Produto (`$WEB`) | `http://localhost:4123` |
-| API de parceiros (`$API`) | `http://localhost:4123` (as rotas `/api/partner/**` estão PENDENTES) |
+| API de parceiros (`$API`) | `http://localhost:4123`, sob `/api/partner` |
 
 Se a porta 4123 estiver ocupada, libere-a ou escolha outra: `WEB_PORT=4200 ./scripts/up.sh`. Em uma worktree, o `up.sh` escolhe uma porta livre e a reutiliza nas próximas subidas. O endereço que vale é sempre o que o comando imprime.
 
@@ -44,8 +44,31 @@ Chave de parceiro (`$KEY`): `parceiro1`, enviada no cabeçalho `X-Api-Key`.
 - **Área de organizador**, em `/organizer`: cada organizador vê, cria, edita e publica só os próprios eventos. Cada evento tem uma página de gestão em `/organizer/events/<id>`.
 - **Compra**, a partir da vitrine: o participante informa o cartão em `/events/<id>/purchase` e recebe na hora um ingresso pendente, com código. O visitante entra antes e volta para a mesma página.
 - **Meus ingressos**, em `/tickets`: evento, status e código de cada ingresso da pessoa. Recarregue a página para ver a resposta do gateway.
+- **API de parceiros**, em `/api/partner`: lista os eventos à venda, vende ingressos sobre as mesmas vagas da vitrine e consulta o ingresso de qualquer canal.
 
 A seed não cria eventos: entre como organizador e use "Criar evento". Datas e horas são sempre as de São Paulo.
+
+### API de parceiros
+
+Toda chamada leva a chave de parceiro; sem ela, a resposta é 401. Não há login nem token CSRF. O contrato completo está em [api/partner.yaml](api/partner.yaml).
+
+```bash
+API=http://localhost:4123   # ou o endereço que o up.sh imprimiu
+KEY=parceiro1
+
+# Eventos à venda, com preço e vagas
+curl -s -H "X-Api-Key: $KEY" "$API/api/partner/events"
+
+# Compra de um ingresso: $EVENT é o id de um evento da listagem
+curl -s -X POST "$API/api/partner/events/$EVENT/purchases" \
+  -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"buyerEmail":"ana@example.com","cardNumber":"4000000000000001"}'
+
+# Consulta de um ingresso: $TICKET é o ticketId da compra
+curl -s -H "X-Api-Key: $KEY" "$API/api/partner/tickets/$TICKET"
+```
+
+O ingresso vendido por parceiro guarda só o e-mail do comprador e não aparece em "Meus ingressos", mesmo que o e-mail seja o de uma conta.
 
 ### Cartões do gateway simulado
 
@@ -67,7 +90,7 @@ Qualquer número com 16 dígitos serve; o que decide a resposta é o final. Nenh
 | Features: spec, plano, contrato e relatórios | `docs/F<ID>-<slug>/` |
 | Arquivo de estado | `docs/prd_progress.json` |
 | Decisões técnicas | `docs/decisions/` |
-| Backend, frontend e contrato da API interna | `backend/`, `frontend/` e `api/` |
+| Backend, frontend e contratos das APIs interna e de parceiros | `backend/`, `frontend/` e `api/` |
 | Guia dos agentes | [AGENTS.md](AGENTS.md) |
 | Plano de entrega | [docs/plano-de-entrega.md](docs/plano-de-entrega.md) |
 | Skills | [.claude/skills](.claude/skills) |
