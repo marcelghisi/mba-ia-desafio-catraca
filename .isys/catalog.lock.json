@@ -24,6 +24,17 @@
         "AGENTS.md"
       ]
     },
+    "fragment/conduct/quality-gate": {
+      "ref": "conduct/quality-gate@v1",
+      "kind": "Fragment",
+      "catalogRevision": "cf73a2f358a0",
+      "items": [
+        "Fragment/conduct/quality-gate@v1"
+      ],
+      "files": [
+        "AGENTS.md"
+      ]
+    },
     "fragment/practices/rules-tdd": {
       "ref": "practices/rules-tdd@v1",
       "kind": "Fragment",

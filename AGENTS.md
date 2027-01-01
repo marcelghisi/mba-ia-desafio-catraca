@@ -6,12 +6,13 @@ Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o c
 
 ## Comandos
 
-| Comando | O que faz |
-|---|---|
-| `./scripts/up.sh` | sobe tudo a partir de um clone limpo, com a seed, e imprime os endereços |
-| `./scripts/down.sh` | derruba tudo que a subida iniciou, inclusive volumes |
-| `./scripts/gates.sh` | roda todos os gates, testes automatizados incluídos |
-| `python3 .claude/skills/follow-fcworkflow/scripts/status.py` | mostra a etapa atual e o próximo comando |
+
+| Comando                                                      | O que faz                                                                 |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `./scripts/up.sh`                                            | sobe tudo a partir de um clone limpo, com a seed, e imprime os endereços |
+| `./scripts/down.sh`                                          | derruba tudo que a subida iniciou, inclusive volumes                      |
+| `./scripts/gates.sh`                                         | roda todos os gates, testes automatizados incluídos                      |
+| `python3 .claude/skills/follow-fcworkflow/scripts/status.py` | mostra a etapa atual e o próximo comando                                 |
 
 ## Regras do ambiente
 
@@ -57,24 +58,26 @@ O desenho aprovado está em `docs/design/catraca.pen`; cores e medidas em texto,
 
 ## Mapa dos artefatos
 
-| Artefato | Caminho |
-|---|---|
-| Enunciado e brief | `docs/ENUNCIADO.md` |
-| Plano de entrega | `docs/plano-de-entrega.md` |
-| PRD | `docs/PRD.md` |
-| Arquivo de estado | `docs/prd_progress.json` |
-| Decisões técnicas | `docs/decisions/` |
-| Desenho das telas (Pencil); o enunciado vence o desenho | `docs/design/catraca.pen` |
-| Feature: spec, plano e contrato | `docs/F<ID>-<slug>/{spec,plan,contract}.md` |
-| Feature: relatórios de avaliação | `docs/F<ID>-<slug>/eval-report-<data>.md` |
-| Feature: diário da orquestração | `docs/F<ID>-<slug>/orchestration-<data>.md` |
-| Skills | `.claude/skills/` |
+
+| Artefato                                                | Caminho                                     |
+| ------------------------------------------------------- | ------------------------------------------- |
+| Enunciado e brief                                       | `docs/ENUNCIADO.md`                         |
+| Plano de entrega                                        | `docs/plano-de-entrega.md`                  |
+| PRD                                                     | `docs/PRD.md`                               |
+| Arquivo de estado                                       | `docs/prd_progress.json`                    |
+| Decisões técnicas                                     | `docs/decisions/`                           |
+| Desenho das telas (Pencil); o enunciado vence o desenho | `docs/design/catraca.pen`                   |
+| Feature: spec, plano e contrato                         | `docs/F<ID>-<slug>/{spec,plan,contract}.md` |
+| Feature: relatórios de avaliação                     | `docs/F<ID>-<slug>/eval-report-<data>.md`   |
+| Feature: diário da orquestração                      | `docs/F<ID>-<slug>/orchestration-<data>.md` |
+| Skills                                                  | `.claude/skills/`                           |
 
 ## Fluxo
 
 `/prd-writer` → `/research` → por wave: `/spec-writer` → `/implement-and-evaluate` (uma feature) ou `/implement-and-evaluate-tmux` (wave paralela) → PRs e merge. Em dúvida, `/follow-fcworkflow`.
 
 <!-- isys:begin fragment/architecture/architecture-ddd@v1 -->
+
 <!-- Managed by the Isys Catalog plugin from Fragment/architecture/architecture-ddd@v1. Change it in the GitOps catalog, not here. -->
 
 ## Project rules
@@ -86,6 +89,7 @@ Read and follow every rule file below before you change code; they are part of t
 <!-- isys:end fragment/architecture/architecture-ddd -->
 
 <!-- isys:begin fragment/architecture/architecture-principles@v1 -->
+
 <!-- Managed by the Isys Catalog plugin from Fragment/architecture/architecture-principles@v1. Change it in the GitOps catalog, not here. -->
 
 ## Architecture principles
@@ -102,6 +106,7 @@ Objectives: maintainability, scalability, testability, observability, security.
 <!-- isys:end fragment/architecture/architecture-principles -->
 
 <!-- isys:begin fragment/practices/rules-tdd@v1 -->
+
 <!-- Managed by the Isys Catalog plugin from Fragment/practices/rules-tdd@v1. Change it in the GitOps catalog, not here. -->
 
 ## Project rules
@@ -111,3 +116,26 @@ Read and follow every rule file below before you change code; they are part of t
 - [TDD discipline (RED -> GREEN -> slice)](.agents/rules/rules-tdd.md)
 
 <!-- isys:end fragment/practices/rules-tdd -->
+
+<!-- isys:begin fragment/conduct/quality-gate@v1 -->
+
+<!-- Managed by the Isys Catalog plugin from Fragment/conduct/quality-gate@v1. Change it in the GitOps catalog, not here. -->
+
+## Quality gate (before declaring the change complete)
+
+> **Run it, don't claim it.** The build and tests MUST be ACTUALLY executed and GREEN — not asserted.
+> Never use `-DskipTests`, `-Dmaven.test.skip`, `--no-verify`, or deleting/commenting tests to make a
+> build pass; **test sources MUST compile** too. Do not mark a task `[x]` on code you did not compile and
+> run. A deterministic review gate re-runs the project's own build (`mvn verify` / `npm test`) and **blocks
+> the change on any failure**, so skipped or broken builds never ship — they just fail the gate.
+
+1. Code compiles (main AND test sources).
+2. Unit tests pass.
+3. The build passes (e.g. `mvn verify`) — executed, green, no skip flags.
+4. Business requirements have test or implementation evidence.
+5. Security requirements have test or implementation evidence.
+6. No secrets are hardcoded.
+7. No JPA entity is exposed by a REST endpoint; controllers contain no business rules.
+8. Never commit, push a branch, or open an MR from the sandbox — the **worker publishes** (ask first).
+
+<!-- isys:end fragment/conduct/quality-gate -->
