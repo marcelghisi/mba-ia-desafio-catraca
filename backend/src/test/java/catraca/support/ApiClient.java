@@ -3,6 +3,7 @@ package catraca.support;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -11,19 +12,23 @@ import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.atlassian.oai.validator.OpenApiInteractionValidator;
 import com.atlassian.oai.validator.model.Request;
 import com.atlassian.oai.validator.model.SimpleResponse;
 import com.atlassian.oai.validator.report.SimpleValidationReportFormat;
+import com.atlassian.oai.validator.report.ValidationReport;
 
 /**
  * Talks to the running server the way a browser does, keeping cookies and sending the CSRF token back.
- * Every response is checked against the OpenAPI file.
+ * Every response is checked against the OpenAPI file that declares its route.
  */
 public final class ApiClient {
 
@@ -31,9 +36,11 @@ public final class ApiClient {
     public static final String ACCOUNTS = "/api/internal/accounts";
     public static final String ORGANIZER_PROFILE = "/api/internal/organizer/profile";
 
-    private static final OpenApiInteractionValidator CONTRACT = OpenApiInteractionValidator
-            .createForSpecificationUrl(Path.of("../api/accounts.yaml").toUri().toString())
-            .build();
+    public static final String SHOWCASE = "/api/internal/events";
+    public static final String ORGANIZER_EVENTS = "/api/internal/organizer/events";
+
+    private static final String UNDECLARED_ROUTE = "validation.request.path.missing";
+    private static final List<OpenApiInteractionValidator> CONTRACTS = contracts();
 
     private final HttpClient http = HttpClient.newHttpClient();
     private final String baseUrl;
@@ -60,6 +67,14 @@ public final class ApiClient {
 
     public HttpResponse<String> postJsonWithoutCsrf(String path, String json) {
         return send("POST", path, "application/json", json, false);
+    }
+
+    public HttpResponse<String> post(String path) {
+        return send("POST", path, null, null, true);
+    }
+
+    public HttpResponse<String> putJson(String path, String json) {
+        return send("PUT", path, "application/json", json, true);
     }
 
     public HttpResponse<String> login(String email, String password) {
@@ -125,11 +140,26 @@ public final class ApiClient {
         if (!response.body().isEmpty()) {
             actual.withBody(response.body());
         }
-        var report = CONTRACT.validateResponse(path, Request.Method.valueOf(method), actual.build());
-        assertThat(report.hasErrors())
+        List<ValidationReport> reports = CONTRACTS.stream()
+                .map(contract -> contract.validateResponse(path, Request.Method.valueOf(method), actual.build()))
+                .filter(report -> report.getMessages().stream()
+                        .noneMatch(message -> message.getKey().equals(UNDECLARED_ROUTE)))
+                .toList();
+        assertThat(reports).as("OpenAPI files that declare %s", path).hasSize(1);
+        assertThat(reports.getFirst().hasErrors())
                 .as(() -> method + " " + path + " broke the contract: "
-                        + SimpleValidationReportFormat.getInstance().apply(report) + "\n" + response.body())
+                        + SimpleValidationReportFormat.getInstance().apply(reports.getFirst()) + "\n" + response.body())
                 .isFalse();
+    }
+
+    private static List<OpenApiInteractionValidator> contracts() {
+        try (Stream<Path> files = Files.list(Path.of("../api"))) {
+            return files.filter(file -> file.toString().endsWith(".yaml"))
+                    .map(file -> OpenApiInteractionValidator.createForSpecificationUrl(file.toUri().toString()).build())
+                    .toList();
+        } catch (IOException failure) {
+            throw new UncheckedIOException(failure);
+        }
     }
 
     private static String encode(String value) {

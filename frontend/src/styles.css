@@ -104,7 +104,61 @@ a {
   gap: 24px;
 }
 
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.title-with-tag {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+h1,
+h2,
+dd,
+.table td {
+  overflow-wrap: anywhere;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.panel {
+  display: grid;
+  gap: 16px;
+  max-width: 508px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.details {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+
+.details dt {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.details dd {
+  margin: 0;
+}
+
 /* Form */
+.form {
+  display: grid;
+  gap: 20px;
+}
+
 .form-panel {
   display: grid;
   gap: 20px;
@@ -166,6 +220,13 @@ a {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--field-border);
+}
+
+a.button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .button:disabled,
@@ -233,7 +294,7 @@ a {
   border-collapse: collapse;
 }
 
-.table th {
+.table thead :is(th, td) {
   height: 44px;
   padding: 0 16px;
   background: var(--bg);
@@ -242,7 +303,7 @@ a {
   text-align: left;
 }
 
-.table td {
+.table tbody td {
   height: 60px;
   padding: 0 16px;
   border-top: 1px solid var(--line);

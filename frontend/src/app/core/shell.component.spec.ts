@@ -27,12 +27,12 @@ describe('moldura', () => {
     expect(topbar.textContent).toContain('participante1');
     expect(topbar.textContent).toContain('Sair');
     expect(topbar.textContent).not.toContain('Entrar');
-    expect(topbar.textContent).not.toContain('Área de organizador');
+    expect(topbar.textContent).not.toContain('Meus eventos');
   });
 
   it('sai, esquece a pessoa e volta à página inicial', async () => {
     const { page, fixture, topbar } = await openShell(organizer);
-    expect(topbar.textContent).toContain('Área de organizador');
+    expect(topbar.textContent).toContain('Meus eventos');
 
     topbar.querySelector('button')!.click();
     page.server

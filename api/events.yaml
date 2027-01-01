@@ -1,0 +1,275 @@
+openapi: 3.0.3
+info:
+  title: Catraca, API interna de eventos e vitrine
+  version: 1.0.0
+  description: >
+    Métodos que alteram estado exigem o cabeçalho X-XSRF-TOKEN com o valor do cookie XSRF-TOKEN,
+    entregue em qualquer resposta. Sem ele, a resposta é 403 com o erro forbidden.
+    As verificações seguem a ordem 401, 403, 404, 409 e 422.
+servers:
+  - url: /
+paths:
+  /api/internal/events:
+    get:
+      operationId: listShowcase
+      summary: Vitrine
+      description: Eventos publicados, da data mais próxima para a mais distante. Não exige sessão.
+      responses:
+        "200":
+          description: eventos à venda
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ShowcaseEvent"
+  /api/internal/organizer/events:
+    get:
+      operationId: listOwnEvents
+      summary: Listar os próprios eventos
+      description: Em qualquer situação, da data mais próxima para a mais distante.
+      responses:
+        "200":
+          description: eventos do organizador da sessão
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EventSummary"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: createEvent
+      summary: Criar evento
+      description: Cria sempre um rascunho.
+      requestBody:
+        $ref: "#/components/requestBodies/EventDetails"
+      responses:
+        "201":
+          $ref: "#/components/responses/Event"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  /api/internal/organizer/events/{eventId}:
+    parameters:
+      - $ref: "#/components/parameters/EventId"
+    get:
+      operationId: getOwnEvent
+      summary: Consultar um evento próprio
+      responses:
+        "200":
+          $ref: "#/components/responses/Event"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/EventNotFound"
+    put:
+      operationId: editEvent
+      summary: Editar evento
+      description: Troca os cinco dados. A situação não muda.
+      requestBody:
+        $ref: "#/components/requestBodies/EventDetails"
+      responses:
+        "200":
+          $ref: "#/components/responses/Event"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/EventNotFound"
+        "409":
+          $ref: "#/components/responses/EventCancelled"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  /api/internal/organizer/events/{eventId}/publication:
+    parameters:
+      - $ref: "#/components/parameters/EventId"
+    post:
+      operationId: publishEvent
+      summary: Publicar evento
+      description: Publicar de novo um evento publicado não muda nada.
+      responses:
+        "200":
+          $ref: "#/components/responses/Event"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/EventNotFound"
+        "409":
+          $ref: "#/components/responses/EventCancelled"
+components:
+  parameters:
+    EventId:
+      name: eventId
+      in: path
+      required: true
+      description: identificador mal formado responde como evento inexistente
+      schema:
+        type: string
+  requestBodies:
+    EventDetails:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/EventDetails"
+  responses:
+    Event:
+      description: o evento, como ficou
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Event"
+    Unauthenticated:
+      description: unauthenticated
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: forbidden; papel sem permissão, ou token CSRF ausente ou inválido
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    EventNotFound:
+      description: event_not_found; inexistente, de outro organizador ou com identificador mal formado, sem distinção
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    EventCancelled:
+      description: event_cancelled
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    InvalidRequest:
+      description: invalid_request, com os campos inválidos em fields; nada é gravado
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    EventStatus:
+      type: string
+      enum: [DRAFT, PUBLISHED, CANCELLED]
+    ShowcaseEvent:
+      type: object
+      additionalProperties: false
+      required: [id, name, startsAt, venue, priceCents, availableSeats]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+          description: no horário de São Paulo
+        venue:
+          type: string
+        priceCents:
+          type: integer
+          format: int64
+        availableSeats:
+          type: integer
+    EventSummary:
+      type: object
+      additionalProperties: false
+      required: [id, name, startsAt, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+          description: no horário de São Paulo
+        status:
+          $ref: "#/components/schemas/EventStatus"
+    Event:
+      type: object
+      additionalProperties: false
+      required: [id, name, startsAt, venue, capacity, priceCents, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+          description: no horário de São Paulo
+        venue:
+          type: string
+        capacity:
+          type: integer
+        priceCents:
+          type: integer
+          format: int64
+        status:
+          $ref: "#/components/schemas/EventStatus"
+    EventDetails:
+      type: object
+      required: [name, startsAt, venue, capacity, priceCents]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        startsAt:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'
+          description: AAAA-MM-DDTHH:mm, sem fuso, no horário de São Paulo; depois do momento atual
+        venue:
+          type: string
+          minLength: 1
+          maxLength: 200
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+          description: não pode ser menor que as vagas ocupadas
+        priceCents:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 100000000
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string
+        fields:
+          type: array
+          description: só aparece em invalid_request
+          items:
+            $ref: "#/components/schemas/FieldError"
+    FieldError:
+      type: object
+      additionalProperties: false
+      required: [field, code]
+      properties:
+        field:
+          type: string
+        code:
+          type: string
+          enum: [required, malformed, too_long, not_in_future, too_small, too_large, below_occupied]

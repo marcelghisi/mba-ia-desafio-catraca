@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos, construído por agentes a partir de um brief de uma página. Desafio do MBA em Engenharia de Software com IA da Full Cycle ([enunciado](docs/ENUNCIADO.md)).
 
-> **Em construção.** Já existem o ambiente, as contas e o acesso por papel. Eventos, compra, API de parceiros, check-in, cancelamento e painel chegam com as próximas features. Os trechos marcados como PENDENTE são preenchidos conforme elas entram na `main`.
+> **Em construção.** Já existem o ambiente, as contas, o acesso por papel, os eventos e a vitrine. Compra, API de parceiros, check-in, cancelamento e painel chegam com as próximas features. Os trechos marcados como PENDENTE são preenchidos conforme elas entram na `main`.
 
 ## Como rodar
 
@@ -37,6 +37,13 @@ Todas fictícias, só para uso local. Quem cria é a seed.
 | Participante da seed | `participante1@example.com` | `participante1` |
 
 Chave de parceiro (`$KEY`): `parceiro1`, enviada no cabeçalho `X-Api-Key`.
+
+## O que já funciona
+
+- **Vitrine**, em `/`: eventos publicados com data, local, preço e vagas disponíveis, sem login.
+- **Área de organizador**, em `/organizer`: cada organizador vê, cria, edita e publica só os próprios eventos. Cada evento tem uma página de gestão em `/organizer/events/<id>`.
+
+A seed não cria eventos: entre como organizador e use "Criar evento". Datas e horas são sempre as de São Paulo.
 
 ## Mapa dos artefatos
 

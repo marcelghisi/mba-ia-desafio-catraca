@@ -16,11 +16,12 @@ Estas condições descrevem o ambiente em que os itens são exercitados. Produzi
 - `organizador1` existe com e-mail `organizador1@example.com`, papel de organizador e a senha documentada no README. Used by: todos os itens, pela sessão ou como dono do evento.
 - `organizador2` existe com e-mail `organizador2@example.com`, papel de organizador e a senha documentada no README. Used by: API-ACCESS-01, API-ACCESS-02, API-ACCESS-04, API-ACCESS-07, UI-LIST-01, UI-ACCESS-01.
 - `participante1` existe com e-mail `participante1@example.com`, papel de participante e a senha documentada no README. Used by: API-ACCESS-03, API-ACCESS-05, UI-ACCESS-02.
-- `evento-rascunho` existe, novo para cada item: pertence a `organizador1`, em rascunho, com início daqui a 30 dias às 20:00, local `Bar da Esquina`, lotação 10 e preço de R$ 100,00, e um nome que nenhum outro evento tem. Used by: API-EDIT-01, API-EDIT-02, API-PUBLISH-01, API-SHOWCASE-01, API-ACCESS-01, API-ACCESS-02, API-ACCESS-03, API-ACCESS-04, API-ACCESS-05, API-ACCESS-06, API-ACCESS-07, UI-EDIT-01, UI-EDIT-02, UI-EDIT-03, UI-PUBLISH-01, UI-LIST-01, UI-ACCESS-01, UI-ACCESS-02, UI-ACCESS-03.
+- `evento-rascunho` existe, novo para cada item: pertence a `organizador1`, em rascunho, com início daqui a 30 dias às 20:00, local `Bar da Esquina`, lotação 10 e preço de R$ 100,00, e um nome que nenhum outro evento tem. Used by: API-EDIT-01, API-EDIT-02, API-PUBLISH-01, API-SHOWCASE-01, API-ACCESS-01, API-ACCESS-02, API-ACCESS-03, API-ACCESS-04, API-ACCESS-05, API-ACCESS-06, API-ACCESS-07, UI-EDIT-01, UI-EDIT-02, UI-EDIT-03, UI-PUBLISH-01, UI-LIST-01, UI-ACCESS-01, UI-ACCESS-02, UI-ACCESS-03, UI-EDIT-04, UI-EDIT-05.
 - `evento-publicado` existe, novo para cada item: igual a `evento-rascunho`, mas publicado. Used by: API-EDIT-03, API-PUBLISH-02, API-SHOWCASE-02, UI-SHOWCASE-01, UI-SHOWCASE-02, E2E-EVENT-02.
 - `evento-cancelado` existe, novo para cada item: igual a `evento-publicado`, com a situação cancelada gravada diretamente no banco, porque o produto ainda não tem a ação de cancelar. Used by: API-EDIT-04, API-PUBLISH-03, API-SHOWCASE-03, UI-MANAGE-01.
 - `rascunho-vencido` existe, novo para cada item: igual a `evento-rascunho`, com início de ontem gravado diretamente no banco. Used by: API-PUBLISH-04.
 - `publicado-vencido` existe, novo para cada item: igual a `evento-publicado`, com início de ontem gravado diretamente no banco. Used by: API-SHOWCASE-04.
+- `ambiente-sem-eventos`: o produto acabou de subir com o banco novo (`./scripts/down.sh` seguido de `./scripts/up.sh`), e a tabela `events` não tem nenhuma linha. Os itens que dependem dele são exercitados antes de qualquer item ou pré-requisito que crie evento. Used by: UI-LIST-02, UI-SHOWCASE-03.
 
 **Configuration:**
 - nenhuma variável de ambiente nem arquivo local é necessário para subir o produto
@@ -53,6 +54,8 @@ Each gate must pass for the feature to be considered ready.
 | **XF-F01-F02-01** (R13) — O evento criado com a sessão do organizador A aparece na lista de A e não aparece na de B | API-ACCESS-01, UI-LIST-01 |
 | **XF-F01-F02-02** (R13) — O endereço da página de gestão de um evento de A, aberto por B, pelo participante da seed e por visitante, não devolve nome, números nem ingressos do evento, nem no HTML nem em dados carregados | API-ACCESS-02, API-ACCESS-03, API-ACCESS-06, UI-ACCESS-01, UI-ACCESS-02, UI-ACCESS-03 |
 | **XF-F01-F02-03** (R13) — Requisições diretas de B, de participante e de visitante para editar ou publicar um evento de A são recusadas, e o evento não muda | API-ACCESS-04, API-ACCESS-05, API-ACCESS-06, API-ACCESS-07 |
+
+Os itens UI-EDIT-04, UI-EDIT-05, UI-LIST-02 e UI-SHOWCASE-03 não cobrem critério de aceite do PRD: vêm de pedido do usuário de 2027-01-01, registrado na seção 3 da spec.
 
 ## HTTP API
 
@@ -302,6 +305,19 @@ Each gate must pass for the feature to be considered ready.
   - o campo de lotação mostra "Informe um número inteiro a partir de 1."
   - depois de recarregar, o campo mostra `10`
 
+#### `UI-EDIT-04` — aviso de edição salva
+- given: (default), na página de gestão de `evento-rascunho`, recém-aberta e sem o texto "Alterações salvas."
+- when: mudar o nome e salvar
+- then:
+  - a página mostra "Alterações salvas." em um elemento com o papel `status`
+
+#### `UI-EDIT-05` — edição recusada depois de uma salva
+- given: (default), na página de gestão de `evento-rascunho`, com "Alterações salvas." na tela depois de uma edição
+- when: mudar a lotação para `0` e salvar
+- then:
+  - o campo de lotação mostra "Informe um número inteiro a partir de 1."
+  - a página não mostra "Alterações salvas."
+
 #### `UI-PUBLISH-01` — publicar
 - given: (default), na página de gestão de `evento-rascunho`
 - when: acionar "Publicar"
@@ -328,6 +344,24 @@ Each gate must pass for the feature to be considered ready.
   - para `organizador1`, a lista mostra o evento com a situação "rascunho"
   - para `organizador1`, a ação "Gerenciar" do evento leva à página de gestão dele
   - para `organizador2`, a lista não mostra o evento
+
+### Tabelas sem eventos
+
+**Common given:** `ambiente-sem-eventos`.
+
+#### `UI-LIST-02` — organizador sem eventos
+- given: (default), e sessão aberta de `organizador1`
+- when: abrir `$WEB/organizer`
+- then:
+  - a tabela mostra o cabeçalho e uma única linha, com o texto "Nenhum registro"
+  - a linha ocupa todas as colunas da tabela
+
+#### `UI-SHOWCASE-03` — vitrine sem eventos
+- given: (default), e nenhuma sessão
+- when: abrir `$WEB`
+- then:
+  - a tabela mostra o cabeçalho e uma única linha, com o texto "Nenhum registro"
+  - a linha ocupa todas as colunas da tabela
 
 ### Vitrine
 

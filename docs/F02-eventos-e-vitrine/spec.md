@@ -82,6 +82,10 @@ Restrições de `docs/decisions/technical-decisions-fundacao.md`: TD-01 (stack),
 - Depois de criar, a pessoa vai para a página de gestão do evento.
 - "Publicar" não salva o que estiver digitado no formulário de edição, e o que foi digitado continua na tela.
 
+**Decisões do usuário em 2027-01-01, depois da primeira implementação:**
+- Sem eventos, a tabela da vitrine e a da área de organizador mostram uma única linha, que ocupa todas as colunas, com o texto "Nenhum registro". A linha não aparece enquanto os dados carregam nem quando a consulta falha.
+- Depois de "Salvar" com sucesso, a página de gestão mostra "Alterações salvas.", com `role="status"`. A mensagem não aparece ao abrir a página, some quando uma nova tentativa de salvar é enviada e nunca fica na tela junto de um erro. "Publicar" e "Criar evento" não ganham mensagem.
+
 **Cuidados de implementação:**
 - **Número fracionário:** a leitura padrão de JSON em Java pode truncar `2.5` para `2`. A lotação e o preço são lidos como valor bruto e conferidos, para que `2.5` e texto virem erro do campo.
 - **Ordem do bloqueio (TD-02):** primeiro bloqueia a linha do evento; só em um comando seguinte consulta as vagas ocupadas. Um comando único leria uma contagem antiga.
@@ -149,6 +153,8 @@ A rota `/api/internal/organizer/profile` continua existindo, porque o contrato d
 | Gestão, cancelado | etiqueta "cancelado" e a seção "Dados do evento", com os cinco dados em texto, sem formulário nem botão |
 | Evento inexistente ou alheio | "Evento não encontrado.", sem mais nada no conteúdo |
 
+- **Tabela sem eventos:** uma linha só, com "Nenhum registro", na vitrine e na área de organizador.
+- **Edição salva:** aviso de sucesso do estilo base, com "Alterações salvas.", na seção "Editar evento".
 - **Formato:** data `06/02/2027, 14:00`; preço `R$ 80,00`; no campo de preço, `80,00`.
 - **Etiquetas:** rascunho usa as cores de pendente; publicado, as de sucesso; cancelado, as neutras.
 - **Sem conversão de fuso na tela:** a data exibida sai do texto devolvido pela API, cortado, nunca do relógio do navegador.
