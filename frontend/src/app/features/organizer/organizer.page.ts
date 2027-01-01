@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { components } from '../../api/events.api';
 import { dateText, EVENT_STATUS } from '../../core/event-format';
 import { UNEXPECTED_ERROR } from '../../core/messages';
-import { RestrictedComponent } from './restricted.component';
+import { RestrictedComponent } from '../../core/restricted.component';
 
 type EventSummary = components['schemas']['EventSummary'];
 
@@ -48,7 +48,7 @@ type EventSummary = components['schemas']['EventSummary'];
         </tbody>
       </table>
     } @else if (restricted()) {
-      <app-restricted />
+      <app-restricted area="organizadores" />
     } @else if (error()) {
       <p class="notice notice-danger" role="alert">{{ error() }}</p>
     }

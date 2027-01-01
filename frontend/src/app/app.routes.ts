@@ -1,10 +1,17 @@
 import { Route, Routes } from '@angular/router';
 import { organizerGuard } from './core/organizer.guard';
+import { participantGuard } from './core/participant.guard';
 
 const notFound: Route = {
   path: '**',
   title: 'Página não encontrada | Catraca',
   loadComponent: () => import('./features/not-found/not-found.page').then((m) => m.NotFoundPage),
+};
+
+const participantsOnly: Omit<Route, 'path'> = {
+  title: 'Acesso restrito | Catraca',
+  data: { area: 'participantes' },
+  loadComponent: () => import('./core/restricted.component').then((m) => m.RestrictedComponent),
 };
 
 export const routes: Routes = [
@@ -24,6 +31,20 @@ export const routes: Routes = [
     title: 'Criar conta | Catraca',
     loadComponent: () => import('./features/accounts/register.page').then((m) => m.RegisterPage),
   },
+  {
+    path: 'events/:id/purchase',
+    canMatch: [participantGuard],
+    title: 'Comprar ingresso | Catraca',
+    loadComponent: () => import('./features/tickets/purchase.page').then((m) => m.PurchasePage),
+  },
+  { path: 'events/:id/purchase', ...participantsOnly },
+  {
+    path: 'tickets',
+    canMatch: [participantGuard],
+    title: 'Meus ingressos | Catraca',
+    loadComponent: () => import('./features/tickets/my-tickets.page').then((m) => m.MyTicketsPage),
+  },
+  { path: 'tickets', ...participantsOnly },
   {
     path: 'organizer',
     canMatch: [organizerGuard],
@@ -56,8 +77,9 @@ export const routes: Routes = [
       {
         path: '**',
         title: 'Acesso restrito | Catraca',
+        data: { area: 'organizadores' },
         loadComponent: () =>
-          import('./features/organizer/restricted.component').then((m) => m.RestrictedComponent),
+          import('./core/restricted.component').then((m) => m.RestrictedComponent),
       },
     ],
   },

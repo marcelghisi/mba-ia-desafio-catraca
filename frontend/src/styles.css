@@ -153,6 +153,12 @@ dd,
   margin: 0;
 }
 
+.event-summary {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
 /* Form */
 .form {
   display: grid;

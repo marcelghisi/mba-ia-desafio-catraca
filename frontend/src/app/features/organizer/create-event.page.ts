@@ -3,8 +3,8 @@ import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { components } from '../../api/events.api';
+import { RestrictedComponent } from '../../core/restricted.component';
 import { EventFormComponent, TypedEvent } from './event-form.component';
-import { RestrictedComponent } from './restricted.component';
 
 type Event = components['schemas']['Event'];
 
@@ -13,7 +13,7 @@ type Event = components['schemas']['Event'];
   imports: [EventFormComponent, RestrictedComponent],
   template: `
     @if (restricted()) {
-      <app-restricted />
+      <app-restricted area="organizadores" />
     } @else {
       <div class="form-panel">
         <h1>Criar evento</h1>

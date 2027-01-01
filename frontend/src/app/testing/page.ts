@@ -1,7 +1,7 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
 import { Account, SessionService } from '../core/session.service';
@@ -11,7 +11,7 @@ import { unauthenticatedInterceptor } from '../core/unauthenticated.interceptor'
 export async function openPage(url: string, user: Account | null = null) {
   TestBed.configureTestingModule({
     providers: [
-      provideRouter(routes),
+      provideRouter(routes, withComponentInputBinding()),
       provideHttpClient(withInterceptors([unauthenticatedInterceptor])),
       provideHttpClientTesting(),
     ],

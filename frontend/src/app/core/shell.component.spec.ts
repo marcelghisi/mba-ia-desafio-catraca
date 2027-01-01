@@ -19,20 +19,26 @@ describe('moldura', () => {
     expect(topbar.textContent).toContain('Entrar');
     expect(topbar.textContent).toContain('Criar conta');
     expect(topbar.textContent).not.toContain('Sair');
+    expect(topbar.textContent).not.toContain('Meus ingressos');
   });
 
-  it('mostra o nome e a saída, e a área só para organizador', async () => {
+  it('mostra ao participante o nome, a saída e os próprios ingressos', async () => {
     const { topbar } = await openShell(participant);
 
     expect(topbar.textContent).toContain('participante1');
     expect(topbar.textContent).toContain('Sair');
     expect(topbar.textContent).not.toContain('Entrar');
     expect(topbar.textContent).not.toContain('Meus eventos');
+    const tickets = [...topbar.querySelectorAll('a')].find(
+      (link) => link.textContent === 'Meus ingressos',
+    );
+    expect(tickets?.getAttribute('href')).toBe('/tickets');
   });
 
   it('sai, esquece a pessoa e volta à página inicial', async () => {
     const { page, fixture, topbar } = await openShell(organizer);
     expect(topbar.textContent).toContain('Meus eventos');
+    expect(topbar.textContent).not.toContain('Meus ingressos');
 
     topbar.querySelector('button')!.click();
     page.server
