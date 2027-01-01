@@ -56,8 +56,6 @@ O desenho aprovado está em `docs/design/catraca.pen`; cores e medidas em texto,
 - Nas camadas, vale a regra de DDD (`.agents/rules/architecture-ddd.md`): a infraestrutura depende do domínio, nunca o contrário. Isso prevalece sobre a frase oposta em "Architecture principles".
 - As rotas da API de parceiros não são versionadas: o contrato do enunciado é fixo.
 - Os agentes das skills do fluxo fazem commit e push na branch da feature e abrem o PR. Push e merge na `main`, só com aval do usuário.
-- O gate do projeto é `./scripts/gates.sh`, que roda em Docker os testes e as compilações dos dois lados. Ele substitui `mvn verify` e `npm test` na máquina.
-- A construção da imagem do produto pode pular os testes, porque eles rodam no `gates.sh`. Nos gates, nada é pulado.
 
 ## Mapa dos artefatos
 
@@ -128,13 +126,14 @@ Read and follow every rule file below before you change code; they are part of t
 
 > **Run it, don't claim it.** The build and tests MUST be ACTUALLY executed and GREEN — not asserted.
 > Never use `-DskipTests`, `-Dmaven.test.skip`, `--no-verify`, or deleting/commenting tests to make a
-> build pass; **test sources MUST compile** too. Do not mark a task `[x]` on code you did not compile and
-> run. A deterministic review gate re-runs the project's own build (`mvn verify` / `npm test`) and **blocks
-> the change on any failure**, so skipped or broken builds never ship — they just fail the gate.
+> build pass; **test sources MUST compile** too. The only exception is building the product image, because
+> the tests run in `./scripts/gates.sh`. Do not mark a task `[x]` on code you did not compile and run.
+> The review re-runs `./scripts/gates.sh` and **blocks the change on any failure**. Everything runs in
+> Docker: do not require Maven on the host.
 
 1. Code compiles (main AND test sources).
 2. Unit tests pass.
-3. The build passes (e.g. `mvn verify`) — executed, green, no skip flags.
+3. `./scripts/gates.sh` passes — executed, green, no skip flags.
 4. Business requirements have test or implementation evidence.
 5. Security requirements have test or implementation evidence.
 6. No secrets are hardcoded.
