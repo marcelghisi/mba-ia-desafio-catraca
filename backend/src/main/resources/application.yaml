@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: catraca
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://db:5432/catraca}
+    username: ${DB_USER:catraca}
+    password: ${DB_PASSWORD:catraca}
+
+server:
+  shutdown: graceful
+  servlet:
+    session:
+      cookie:
+        name: catraca_session
+        http-only: true
+        same-site: lax
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
