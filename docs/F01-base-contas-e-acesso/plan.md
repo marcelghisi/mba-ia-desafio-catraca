@@ -30,7 +30,7 @@ Cada passo segue a regra de TDD do projeto: uma fatia por vez, com o teste falha
 
 ### Stage 3: Telas
 
-**9. Sessão no frontend e moldura** - Criar o serviço de sessão, a navegação comum, a guarda da área de organizador e o tratamento de sessão encerrada.
+**9. Sessão no frontend e moldura** - Criar o estilo base descrito na spec, o serviço de sessão, a navegação comum, a guarda da área de organizador e o tratamento de sessão encerrada.
 
 **10. Cadastro e login** - Entregar as duas páginas ligadas à API, com as mensagens de erro da spec e a volta ao endereço pedido antes do login.
 

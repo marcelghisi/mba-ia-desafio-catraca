@@ -15,6 +15,7 @@
 - Área de organizador com acesso restrito, ainda sem eventos.
 - Chave de parceiro gravada pela seed.
 - Contrato da API interna em `api/accounts.yaml`, com tipos gerados para o Angular.
+- Estilo base da interface, reutilizado pelas demais features.
 - README e AGENTS.md atualizados.
 
 **Excluded:**
@@ -133,6 +134,7 @@ Restrições já decididas em `docs/decisions/technical-decisions-fundacao.md`: 
 | File Path | New/Modified | Purpose | Key Responsibilities |
 |---|---|---|---|
 | `app.routes.ts` | New | rotas | uma linha por feature, com carregamento sob demanda |
+| `../styles.css` | New | estilo base | variáveis e classes da tabela de estilo abaixo |
 | `core/session.service.ts` | New | sessão | carregar, entrar, sair e expor usuário e papel |
 | `core/organizer.guard.ts` | New | acesso | levar visitante ao login e participante ao aviso de acesso restrito |
 | `core/unauthenticated.interceptor.ts` | New | sessão encerrada | limpar a sessão local e levar ao login em resposta 401 |
@@ -143,6 +145,38 @@ Restrições já decididas em `docs/decisions/technical-decisions-fundacao.md`: 
 | `features/home/home.page.ts` | New | `/` | página inicial; a vitrine a substitui depois |
 | `features/organizer/organizer.page.ts` | New | `/organizer` | área de organizador, com o nome vindo da API |
 | `features/not-found/not-found.page.ts` | New | endereço inexistente | aviso de página não encontrada |
+
+**Estilo base**, desenhado em `docs/design/catraca.pen`. Os valores abaixo bastam para implementar sem abrir o desenho. Se o desenho divergir do enunciado ou do contrato, vale o enunciado, depois o contrato. Aparência não é critério de aceite.
+
+| Variável CSS | Valor | Uso |
+|---|---|---|
+| `--bg` | `#F6F7F9` | fundo da página e cabeçalho de tabela |
+| `--surface` | `#FFFFFF` | topo, painéis, campos e linhas de tabela |
+| `--text` | `#1F2937` | texto |
+| `--text-muted` | `#4B5563` | texto secundário |
+| `--line` | `#D9DEE5` | divisórias e borda de painel |
+| `--field-border` | `#768294` | borda de campo e de botão secundário |
+| `--accent` / `--on-accent` | `#0F6B63` / `#FFFFFF` | botão principal e links / texto do botão |
+| `--danger` / `--danger-bg` | `#B42318` / `#FDECEA` | erro e recusado |
+| `--success` / `--success-bg` | `#166534` / `#E3F6E9` | sucesso, confirmado e publicado |
+| `--pending` / `--pending-bg` | `#854D0E` / `#FEF3C7` | pendente e rascunho |
+| `--neutral` / `--neutral-bg` | `#374151` / `#E5E7EB` | cancelado |
+| `--info` / `--info-bg` | `#1E40AF` / `#DFEAFE` | estornado |
+| `--radius` | `6px` | cantos |
+
+| Elemento | Medidas |
+|---|---|
+| Fonte | `Inter, system-ui, sans-serif`, sem baixar fonte externa; altura de linha 1,5 |
+| Título de página, título de seção, texto, apoio | 28, 20, 16 e 14 px; títulos com peso 600 |
+| Topo | 64 px de altura, 32 px de margem lateral, divisória embaixo |
+| Painel de formulário | 400 px de largura, 32 px de espaço interno, 20 px entre itens, centralizado |
+| Campo | rótulo de 14 px acima, caixa de 44 px; com erro, borda `--danger` de 2 px e mensagem de 14 px abaixo |
+| Botão principal e secundário | 44 e 40 px de altura |
+| Aviso | 12 px de espaço interno, texto de 14 px |
+| Etiqueta de status | 3 px por 10 px de espaço interno, texto de 14 px com peso 600 |
+| Tabela | cabeçalho de 44 px, linhas de 60 px, 16 px de margem lateral |
+
+Todo campo tem `label` associado, e a mensagem de erro é ligada ao campo para leitores de tela. O foco do teclado fica visível.
 
 **Database**, em `backend/src/main/resources/db/migration/`:
 

@@ -49,6 +49,7 @@ Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o c
 | PRD | `docs/PRD.md` |
 | Arquivo de estado | `docs/prd_progress.json` |
 | Decisões técnicas | `docs/decisions/` |
+| Desenho das telas (Pencil); o enunciado vence o desenho | `docs/design/catraca.pen` |
 | Feature: spec, plano e contrato | `docs/F<ID>-<slug>/{spec,plan,contract}.md` |
 | Feature: relatórios de avaliação | `docs/F<ID>-<slug>/eval-report-<data>.md` |
 | Feature: diário da orquestração | `docs/F<ID>-<slug>/orchestration-<data>.md` |
