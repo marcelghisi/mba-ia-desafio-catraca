@@ -41,7 +41,8 @@ describe('gestão do evento', () => {
     expect(page.text()).toContain('publicado');
     expect(page.headings()[0]).toBe(draft.name);
     expect(page.valueOf('name')).toBe('Ainda não salvo');
-    expect(page.buttons()).toEqual(['Salvar']);
+    expect(page.headings()).toEqual([draft.name, 'Editar evento', 'Check-in']);
+    expect(page.buttons()).toEqual(['Salvar', 'Fazer check-in']);
     page.server.verify();
   });
 
@@ -149,7 +150,7 @@ describe('gestão do evento', () => {
   it('mostra o evento cancelado só para leitura', async () => {
     const page = await manage({ ...draft, status: 'CANCELLED' });
 
-    expect(page.headings()).toEqual([draft.name, 'Dados do evento']);
+    expect(page.headings()).toEqual([draft.name, 'Dados do evento', 'Check-in']);
     expect(page.text()).toContain('cancelado');
     for (const data of [draft.name, '06/02/2027, 14:00', 'Ateliê Central', '4', '80,00']) {
       expect(page.data()).toContain(data);
@@ -172,7 +173,7 @@ describe('gestão do evento', () => {
       .flush({ ...draft, status: 'CANCELLED' });
     await page.settle();
 
-    expect(page.headings()).toEqual([draft.name, 'Dados do evento']);
+    expect(page.headings()).toEqual([draft.name, 'Dados do evento', 'Check-in']);
     expect(page.buttons()).toEqual([]);
   });
 
