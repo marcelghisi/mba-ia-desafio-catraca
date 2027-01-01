@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import status as st
 
@@ -241,6 +242,16 @@ class Stage(Repo):
         self.assertEqual(self.stage(prs)[:2], (5, 4))
         self.set_done(*DEPS)
         self.assertEqual(self.stage()[0], 6)
+
+
+class FetchPrs(unittest.TestCase):
+    def test_consulta_cabe_no_limite_do_github(self):
+        with mock.patch.object(st, "run", return_value=(0, "[]")) as run:
+            self.assertEqual(st.fetch_prs(Path(".")), [])
+        command = run.call_args.args[0]
+        prs = int(command[command.index("--limit") + 1])
+        commits = authors = 100
+        self.assertLessEqual(prs * commits * authors, 500_000)
 
 
 if __name__ == "__main__":
