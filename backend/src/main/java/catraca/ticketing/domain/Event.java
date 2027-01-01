@@ -21,6 +21,15 @@ public record Event(UUID id, UUID organizerId, EventDetails details, EventStatus
         return new Event(id, organizerId, details, EventStatus.PUBLISHED);
     }
 
+    /** There is no way back. The date does not matter: an event that has already started can be cancelled. */
+    public Event cancel() {
+        refuseIfCancelled();
+        if (status != EventStatus.PUBLISHED) {
+            throw new EventNotPublished();
+        }
+        return new Event(id, organizerId, details, EventStatus.CANCELLED);
+    }
+
     public int availableSeats(int occupiedSeats) {
         return status == EventStatus.CANCELLED ? 0 : details.capacity() - occupiedSeats;
     }

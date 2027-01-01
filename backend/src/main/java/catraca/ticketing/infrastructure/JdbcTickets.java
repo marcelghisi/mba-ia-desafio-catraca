@@ -8,6 +8,8 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -22,6 +24,19 @@ import catraca.ticketing.domain.Tickets;
 
 @Repository
 class JdbcTickets implements Tickets {
+
+    private static final List<TicketStatus> CHANGED_BY_CANCELLATION = Stream.of(TicketStatus.values())
+            .filter(status -> status.afterEventCancellation() != status)
+            .toList();
+
+    private static final String STATUS_AFTER_CANCELLATION = CHANGED_BY_CANCELLATION.stream()
+            .map(status -> "WHEN '" + status.name() + "' THEN '" + status.afterEventCancellation().name() + "'")
+            .collect(Collectors.joining(" ", "CASE status ", " END"));
+
+    /** Written in the command, not sent as a parameter, so that the partial index ix_tickets_occupied can be used. */
+    private static final String CHANGES_WITH_CANCELLATION = CHANGED_BY_CANCELLATION.stream()
+            .map(status -> "'" + status.name() + "'")
+            .collect(Collectors.joining(", ", "status IN (", ")"));
 
     private final JdbcClient db;
 
@@ -93,6 +108,18 @@ class JdbcTickets implements Tickets {
                 """)
                 .param("now", now.atOffset(ZoneOffset.UTC))
                 .param("limit", limit)
+                .update();
+    }
+
+    /**
+     * A single command on purpose: a ticket that the gateway is answering is waited for and read again, so it ends up
+     * refunded. With one command per status, it could go from one to the other in between and escape both.
+     */
+    @Override
+    public int followCancellationOf(UUID eventId) {
+        return db.sql("UPDATE tickets SET status = " + STATUS_AFTER_CANCELLATION + " WHERE event_id = :event AND "
+                + CHANGES_WITH_CANCELLATION)
+                .param("event", eventId)
                 .update();
     }
 

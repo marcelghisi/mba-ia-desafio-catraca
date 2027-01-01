@@ -58,6 +58,7 @@ export async function openPage(url: string, user: Account | null = null) {
     inputs: () => page().querySelectorAll('input').length,
     headings: () => texts('h1, h2'),
     buttons: () => texts('button'),
+    disabledButtons: () => texts('button:disabled'),
     data: () => texts('dd'),
     /** What is announced as a status; an empty region says nothing. */
     statuses: () => texts('[role="status"]').filter((text) => text !== ''),

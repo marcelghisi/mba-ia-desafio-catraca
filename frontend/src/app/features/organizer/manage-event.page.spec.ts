@@ -6,6 +6,7 @@ describe('gestão do evento', () => {
   const ADDRESS = `/organizer/events/${draft.id}`;
   const EVENT = `/api/internal${ADDRESS}`;
   const PUBLICATION = { method: 'POST', url: `${EVENT}/publication` };
+  const CANCELLATION = { method: 'POST', url: `${EVENT}/cancellation` };
   const EDITION = { method: 'PUT', url: EVENT };
 
   const manage = async (event: object, status = 200) => {
@@ -41,8 +42,8 @@ describe('gestão do evento', () => {
     expect(page.text()).toContain('publicado');
     expect(page.headings()[0]).toBe(draft.name);
     expect(page.valueOf('name')).toBe('Ainda não salvo');
-    expect(page.headings()).toEqual([draft.name, 'Editar evento', 'Check-in']);
-    expect(page.buttons()).toEqual(['Salvar', 'Fazer check-in']);
+    expect(page.headings()).toEqual([draft.name, 'Editar evento', 'Cancelar evento', 'Check-in']);
+    expect(page.buttons()).toEqual(['Salvar', 'Cancelar evento', 'Fazer check-in']);
     page.server.verify();
   });
 
@@ -174,6 +175,96 @@ describe('gestão do evento', () => {
     await page.settle();
 
     expect(page.headings()).toEqual([draft.name, 'Dados do evento', 'Check-in']);
+    expect(page.buttons()).toEqual([]);
+  });
+
+  const published = { ...draft, status: 'PUBLISHED' };
+  const CANCEL_FAILED = 'Não foi possível cancelar o evento. Tente de novo.';
+
+  it('só oferece o cancelamento em evento publicado', async () => {
+    const page = await manage(published);
+
+    expect(page.headings()).toEqual([draft.name, 'Editar evento', 'Cancelar evento', 'Check-in']);
+    expect(page.text()).toContain('O cancelamento é irreversível.');
+    expect(page.buttons()).toEqual(['Salvar', 'Cancelar evento', 'Fazer check-in']);
+  });
+
+  it('cancela com um pedido só e mostra o evento só para leitura', async () => {
+    const page = await manage(published);
+
+    page.click('Cancelar evento');
+    page.click('Cancelar evento');
+    const request = page.server.expectOne(CANCELLATION);
+    await page.settle();
+    expect(page.disabledButtons()).toEqual(['Cancelar evento']);
+
+    request.flush({ ...draft, status: 'CANCELLED' });
+    await page.settle();
+
+    expect(page.headings()).toEqual([draft.name, 'Dados do evento', 'Check-in']);
+    expect(page.text()).toContain('cancelado');
+    expect(page.buttons()).toEqual([]);
+    expect(page.inputs()).toBe(0);
+    expect(page.statuses()).toEqual([]);
+    page.server.verify();
+  });
+
+  it('avisa da falha ao cancelar, mantém o que foi digitado e deixa tentar de novo', async () => {
+    const page = await manage(published);
+    page.type({ name: 'Ainda não salvo' });
+
+    page.click('Cancelar evento');
+    page.server
+      .expectOne(CANCELLATION)
+      .flush({ error: 'internal_error' }, { status: 500, statusText: 'Erro' });
+    await page.settle();
+
+    expect(page.text()).toContain(CANCEL_FAILED);
+    expect(page.text()).toContain('publicado');
+    expect(page.valueOf('name')).toBe('Ainda não salvo');
+    expect(page.buttons()).toEqual(['Salvar', 'Cancelar evento', 'Fazer check-in']);
+    expect(page.disabledButtons()).toEqual([]);
+
+    page.click('Cancelar evento');
+    const retry = page.server.expectOne(CANCELLATION);
+    await page.settle();
+    expect(page.text()).not.toContain(CANCEL_FAILED);
+
+    retry.flush({ ...draft, status: 'CANCELLED' });
+    await page.settle();
+    expect(page.text()).toContain('cancelado');
+  });
+
+  it('tira o aviso de edição salva ao cancelar', async () => {
+    const page = await manage(published);
+    page.submit({});
+    page.server.expectOne(EDITION).flush(published);
+    await page.settle();
+    expect(page.statuses()).toEqual(['Alterações salvas.']);
+
+    page.click('Cancelar evento');
+    const request = page.server.expectOne(CANCELLATION);
+    await page.settle();
+    expect(page.statuses()).toEqual([]);
+
+    request.flush({ error: 'internal_error' }, { status: 500, statusText: 'Erro' });
+    await page.settle();
+    expect(page.statuses()).toEqual([]);
+  });
+
+  it('recarrega, sem mensagem de erro, o evento já cancelado em outra aba', async () => {
+    const page = await manage(published);
+
+    page.click('Cancelar evento');
+    page.server
+      .expectOne(CANCELLATION)
+      .flush({ error: 'event_cancelled' }, { status: 409, statusText: 'Conflict' });
+    await page.settle();
+    page.server.expectOne({ method: 'GET', url: EVENT }).flush({ ...draft, status: 'CANCELLED' });
+    await page.settle();
+
+    expect(page.headings()).toEqual([draft.name, 'Dados do evento', 'Check-in']);
+    expect(page.text()).not.toContain(CANCEL_FAILED);
     expect(page.buttons()).toEqual([]);
   });
 
