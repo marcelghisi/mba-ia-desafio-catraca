@@ -3,8 +3,10 @@ package catraca.ticketing.domain;
 import static catraca.shared.FieldError.Code.BELOW_OCCUPIED;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatNoException;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -90,6 +92,25 @@ class EventTest {
         Event published = event(EventStatus.DRAFT).publish();
 
         assertThat(published.publish()).isEqualTo(published);
+    }
+
+    @Test
+    void sellsOnlyPublishedEventWithFreeSeat() {
+        for (EventStatus status : List.of(EventStatus.DRAFT, EventStatus.CANCELLED)) {
+            assertThatExceptionOfType(EventNotAvailable.class).isThrownBy(() -> event(status).refuseIfNotOnSale(0));
+            assertThatExceptionOfType(EventNotAvailable.class).isThrownBy(() -> event(status).refuseIfNotOnSale(5));
+        }
+        assertThatExceptionOfType(SoldOut.class).isThrownBy(() -> event(EventStatus.PUBLISHED).refuseIfNotOnSale(5));
+        assertThatNoException().isThrownBy(() -> event(EventStatus.PUBLISHED).refuseIfNotOnSale(4));
+    }
+
+    @Test
+    void sellsPublishedEventAfterItsStart() {
+        Event started = new Event(UUID.randomUUID(), ORGANIZER,
+                new EventDetails("Show no bar", NOW.minusSeconds(3_600), "Bar da Esquina", 5, 15000),
+                EventStatus.PUBLISHED);
+
+        assertThatNoException().isThrownBy(() -> started.refuseIfNotOnSale(0));
     }
 
     private static Event event(EventStatus status) {

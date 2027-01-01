@@ -1,13 +1,16 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { components } from '../../api/events.api';
 import { dateText, priceText } from '../../core/event-format';
 import { UNEXPECTED_ERROR } from '../../core/messages';
+import { SessionService } from '../../core/session.service';
 
 type ShowcaseEvent = components['schemas']['ShowcaseEvent'];
 
 @Component({
   selector: 'app-showcase-page',
+  imports: [RouterLink],
   template: `
     <h1>Eventos</h1>
     @if (error()) {
@@ -22,6 +25,7 @@ type ShowcaseEvent = components['schemas']['ShowcaseEvent'];
             <th scope="col">Local</th>
             <th scope="col">Preço</th>
             <th scope="col">Vagas disponíveis</th>
+            <td></td>
           </tr>
         </thead>
         <tbody>
@@ -32,10 +36,17 @@ type ShowcaseEvent = components['schemas']['ShowcaseEvent'];
               <td>{{ event.venue }}</td>
               <td class="nowrap">{{ priceText(event.priceCents) }}</td>
               <td class="nowrap">{{ event.availableSeats }}</td>
+              <td class="nowrap">
+                @if (event.availableSeats <= 0) {
+                  Ingressos esgotados
+                } @else if (user()?.role !== 'ORGANIZER') {
+                  <a class="button" [routerLink]="['/events', event.id, 'purchase']">Comprar</a>
+                }
+              </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="5">Nenhum registro</td>
+              <td colspan="6">Nenhum registro</td>
             </tr>
           }
         </tbody>
@@ -44,6 +55,7 @@ type ShowcaseEvent = components['schemas']['ShowcaseEvent'];
   `,
 })
 export class ShowcasePage {
+  protected readonly user = inject(SessionService).user;
   protected readonly events = signal<ShowcaseEvent[] | null>(null);
   protected readonly error = signal('');
   protected readonly dateText = dateText;

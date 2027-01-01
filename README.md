@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos, construído por agentes a partir de um brief de uma página. Desafio do MBA em Engenharia de Software com IA da Full Cycle ([enunciado](docs/ENUNCIADO.md)).
 
-> **Em construção.** Já existem o ambiente, as contas, o acesso por papel, os eventos e a vitrine. Compra, API de parceiros, check-in, cancelamento e painel chegam com as próximas features. Os trechos marcados como PENDENTE são preenchidos conforme elas entram na `main`.
+> **Em construção.** Já existem o ambiente, as contas, o acesso por papel, os eventos, a vitrine e a compra. API de parceiros, check-in, cancelamento e painel chegam com as próximas features. Os trechos marcados como PENDENTE são preenchidos conforme elas entram na `main`.
 
 ## Como rodar
 
@@ -42,8 +42,22 @@ Chave de parceiro (`$KEY`): `parceiro1`, enviada no cabeçalho `X-Api-Key`.
 
 - **Vitrine**, em `/`: eventos publicados com data, local, preço e vagas disponíveis, sem login.
 - **Área de organizador**, em `/organizer`: cada organizador vê, cria, edita e publica só os próprios eventos. Cada evento tem uma página de gestão em `/organizer/events/<id>`.
+- **Compra**, a partir da vitrine: o participante informa o cartão em `/events/<id>/purchase` e recebe na hora um ingresso pendente, com código. O visitante entra antes e volta para a mesma página.
+- **Meus ingressos**, em `/tickets`: evento, status e código de cada ingresso da pessoa. Recarregue a página para ver a resposta do gateway.
 
 A seed não cria eventos: entre como organizador e use "Criar evento". Datas e horas são sempre as de São Paulo.
+
+### Cartões do gateway simulado
+
+Qualquer número com 16 dígitos serve; o que decide a resposta é o final. Nenhuma configuração é necessária.
+
+| Final | Exemplo | Resposta | Prazo |
+|---|---|---|---|
+| 0001 | `4000000000000001` | confirmado | 2 a 5 s |
+| 0002 | `4000000000000002` | recusado | 2 a 5 s |
+| 0003 | `4000000000000003` | confirmado | 30 a 40 s |
+| 0004 | `4000000000000004` | recusado | 30 a 40 s |
+| qualquer outro | `4000000000000009` | recusado | 2 a 5 s |
 
 ## Mapa dos artefatos
 
@@ -62,7 +76,9 @@ A seed não cria eventos: entre como organizador e use "Criar evento". Datas e h
 ## Decisões
 
 - **Stack:** Spring Boot 4 (Java 25), Angular 22 e Postgres 18. É a combinação que o autor domina, o que permite julgar na revisão as transações e os bloqueios de que a lotação depende. O Spring serve o Angular compilado, então o produto são dois containers, `web` e `db`, em um único endereço. As alternativas e os testes estão na TD-01 de [technical-decisions-fundacao.md](docs/decisions/technical-decisions-fundacao.md).
-- PENDENTE: garantia da lotação sob concorrência, resposta assíncrona do gateway e isolamento da avaliação.
+- **Lotação sob concorrência (R07):** toda compra passa por um único caso de uso, que bloqueia a linha do evento no Postgres (`SELECT ... FOR UPDATE`) e só depois, em outro comando, conta os ingressos pendentes e confirmados. As compras do mesmo evento entram em fila, então duas nunca veem a mesma vaga livre. A edição da lotação começa pelo mesmo bloqueio. Não há contador de vagas para divergir dos ingressos. Os gates repetem, em 10 eventos novos, 30 compras simultâneas para 5 vagas, e também compras disputando com reduções de lotação. Detalhes na TD-02.
+- **Resposta assíncrona do gateway (R06 e R08):** a compra responde sem esperar. O ingresso pendente é gravado junto com a resposta que o gateway dará e o momento dela, e um laço a cada 250 ms aplica as que venceram, só em ingressos ainda pendentes. Se o processo cair, nada se perde: ao voltar, o laço continua de onde parou. O número do cartão não é gravado. Só os gates aceleram os prazos, com `GATEWAY_SPEEDUP` em `compose.gates.yaml`. Detalhes nas TD-03 e TD-05.
+- PENDENTE: isolamento da avaliação.
 
 ## Créditos
 

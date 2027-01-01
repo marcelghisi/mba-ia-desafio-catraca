@@ -5,8 +5,8 @@ import { firstValueFrom } from 'rxjs';
 import { components } from '../../api/events.api';
 import { dateText, EVENT_STATUS, priceInput } from '../../core/event-format';
 import { UNEXPECTED_ERROR } from '../../core/messages';
+import { RestrictedComponent } from '../../core/restricted.component';
 import { EventFormComponent, TypedEvent } from './event-form.component';
-import { RestrictedComponent } from './restricted.component';
 
 type Event = components['schemas']['Event'];
 
@@ -15,7 +15,7 @@ type Event = components['schemas']['Event'];
   imports: [EventFormComponent, RestrictedComponent],
   template: `
     @if (refusal() === 'restricted') {
-      <app-restricted />
+      <app-restricted area="organizadores" />
     } @else if (refusal() === 'not-found') {
       <p class="notice notice-danger" role="alert">Evento não encontrado.</p>
     } @else {

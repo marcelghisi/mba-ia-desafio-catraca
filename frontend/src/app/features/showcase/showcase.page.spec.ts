@@ -1,3 +1,4 @@
+import { organizer, participant } from '../../testing/accounts';
 import { draft } from '../../testing/events';
 import { openPage } from '../../testing/page';
 
@@ -16,10 +17,27 @@ describe('vitrine', () => {
     expect(page.path()).toBe('/');
     expect(page.headings()).toEqual(['Eventos']);
     expect(page.rows()).toEqual([
-      ['Evento', 'Data e hora', 'Local', 'Preço', 'Vagas disponíveis'],
-      ['Workshop de cerâmica', '06/02/2027, 14:00', 'Ateliê Central', 'R$\u00a080,00', '4'],
-      ['Show', '06/02/2027, 14:00', 'Ateliê Central', 'R$\u00a01.500,00', '0'],
+      ['Evento', 'Data e hora', 'Local', 'Preço', 'Vagas disponíveis', ''],
+      ['Workshop de cerâmica', '06/02/2027, 14:00', 'Ateliê Central', 'R$\u00a080,00', '4', 'Comprar'],
+      ['Show', '06/02/2027, 14:00', 'Ateliê Central', 'R$\u00a01.500,00', '0', 'Ingressos esgotados'],
     ]);
+  });
+
+  it.each([
+    ['visitante', 'Comprar', null],
+    ['participante', 'Comprar', participant],
+    ['organizador', '', organizer],
+  ])('com vaga, a última coluna para %s é "%s"', async (_, action, user) => {
+    const page = await openPage('/', user);
+
+    page.server.expectOne('/api/internal/events').flush([
+      { id, name, startsAt, venue, priceCents, availableSeats: 1 },
+      { id: 'outro', name: 'Show', startsAt, venue, priceCents, availableSeats: 0 },
+    ]);
+    await page.settle();
+
+    expect(page.rows().map((row) => row.at(-1))).toEqual(['', action, 'Ingressos esgotados']);
+    expect(page.linksTo('Comprar')).toEqual(action ? [`/events/${id}/purchase`] : []);
   });
 
   it('mostra uma única linha quando não há eventos, só depois da resposta', async () => {
@@ -30,10 +48,10 @@ describe('vitrine', () => {
     await page.settle();
 
     expect(page.rows()).toEqual([
-      ['Evento', 'Data e hora', 'Local', 'Preço', 'Vagas disponíveis'],
+      ['Evento', 'Data e hora', 'Local', 'Preço', 'Vagas disponíveis', ''],
       ['Nenhum registro'],
     ]);
-    expect(page.rowSpans()).toEqual([5]);
+    expect(page.rowSpans()).toEqual([6]);
   });
 
   it('avisa quando a lista não pode ser carregada', async () => {

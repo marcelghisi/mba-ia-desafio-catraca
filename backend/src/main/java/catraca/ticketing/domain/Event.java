@@ -25,6 +25,16 @@ public record Event(UUID id, UUID organizerId, EventDetails details, EventStatus
         return status == EventStatus.CANCELLED ? 0 : details.capacity() - occupiedSeats;
     }
 
+    /** The date does not matter: an event that has already started is still on sale. */
+    public void refuseIfNotOnSale(int occupiedSeats) {
+        if (status != EventStatus.PUBLISHED) {
+            throw new EventNotAvailable();
+        }
+        if (availableSeats(occupiedSeats) <= 0) {
+            throw new SoldOut();
+        }
+    }
+
     public boolean isOwnedBy(UUID accountId) {
         return organizerId.equals(accountId);
     }
