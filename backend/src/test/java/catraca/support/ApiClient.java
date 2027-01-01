@@ -14,9 +14,9 @@ import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -45,7 +45,8 @@ public final class ApiClient {
 
     private final HttpClient http = HttpClient.newHttpClient();
     private final String baseUrl;
-    private final Map<String, String> cookies = new LinkedHashMap<>();
+    /** Concurrent because a burst sends many requests of the same person at once. */
+    private final Map<String, String> cookies = new ConcurrentHashMap<>();
 
     public ApiClient(int port) {
         this.baseUrl = "http://localhost:" + port;

@@ -4,9 +4,11 @@ import static catraca.support.ApiClient.TICKETS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -136,6 +138,28 @@ class PurchaseApiTest extends EventApiTest {
         assertThat(codes(participant)).containsExactly(latest, mine);
         assertThat(codes(other)).containsExactly(others);
         assertThat(newParticipant().get(TICKETS).body()).isEqualTo("[]");
+    }
+
+    @Test
+    void declinedPurchaseReleasesSeat() {
+        String single = createPublished(new EventDraft().with("capacity", 1));
+        purchase(participant, single, "0004");
+        assertThat(availableSeats(single)).isZero();
+        assertRefused(purchase(participant, single, "0001"), 409, "sold_out");
+
+        waitForStatus("DECLINED");
+
+        assertThat(availableSeats(single)).isEqualTo(1);
+        assertThat(purchase(participant, single, "0001").statusCode()).isEqualTo(201);
+        waitForStatus("CONFIRMED");
+        assertThat(availableSeats(single)).isZero();
+    }
+
+    /** Of the latest purchase. The gates speed up the gateway, whose slowest answer then takes 3.8 seconds. */
+    private void waitForStatus(String status) {
+        Awaitility.await().atMost(Duration.ofSeconds(10)).pollInterval(Duration.ofMillis(100))
+                .untilAsserted(() -> assertThat(Json.body(participant.get(TICKETS)).get(0).get("status").asString())
+                        .isEqualTo(status));
     }
 
     private static void assertInvalidCard(HttpResponse<String> response, String code) {
