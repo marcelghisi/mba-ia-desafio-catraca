@@ -54,7 +54,24 @@ As opções B e D não foram testadas.
 
 **Recommendation:** Option C, porque as garantias são comandos SQL que funcionam igual nas stacks testadas, e o que as diferencia é a revisão: o usuário domina Spring e consegue julgar transação e bloqueio nesse código. O custo é o primeiro build lento, que o README deve avisar. Três ambientes na wave 4 cabem nos 8 GB, pelo consumo medido.
 
-**Decision:** Option A — Fastify 5 com HTML renderizado no servidor (Eta), TypeScript em Node 24 e Postgres 18. Escolha do usuário em 2026-12-31, depois de comparar com Spring e com NestJS + React; ele não registrou um motivo. Difere da recomendação.
+**Decision:** Option D — Spring Boot 4 (Java 25) em `backend/` e Angular 22 em `frontend/`, com Postgres 18. O Spring serve o Angular compilado, no mesmo endereço. Cada feature entrega o contrato da API, a API e a tela juntas.
+
+**Revisions:**
+- **2027-01-01:** mudou de Option A para Option D, a pedido do usuário, antes de existir código ou spec. Motivo: ele conhece melhor Spring e Angular e nunca usou Thymeleaf; a recomendação da Option C supunha que usasse. Decisão anterior: "Option A — Fastify 5 com HTML renderizado no servidor (Eta), TypeScript em Node 24 e Postgres 18. Escolha do usuário em 2026-12-31, depois de comparar com Spring e com NestJS + React; ele não registrou um motivo. Difere da recomendação."
+- **Evidência da mudança:** a Option D foi testada com Spring Boot 4.2.1 e Angular 22.3, em 2 containers, com navegador real e `curl`.
+
+| Cenário | Resultado |
+|---|---|
+| Login com cookie de sessão; senha errada | entra; 401 |
+| Dono abre direto o endereço da gestão, edita e recarrega (R04) | vê os dados, e a edição persiste |
+| Outro organizador, participante e visitante no mesmo endereço (R13) | 404, 403 e 401, sem nome nem números do evento |
+| `POST` com sessão e sem token CSRF | 403 |
+| Comando do passo 15 do Fluxo do avaliador, 20 eventos novos | 5 respostas 202 e 25 respostas 409 em 20 de 20 |
+| Acréscimo do Angular ao primeiro build | cerca de 32 s: 30 s de dependências e 2,2 s de compilação |
+| Memória do processo sob teste | 198 MB, com limite de 512 MB |
+
+- **Cuidados para a F01:** a autorização é conferida em cada rota da API interna, nunca só na tela. O Spring precisa devolver o `index.html` para os endereços do Angular, senão abrir a página de gestão direto falha. O CSRF usa `csrf.spa()` no Spring e o suporte padrão do Angular, e a API de parceiros fica fora dele. Cada feature tem pasta própria no Angular, para reduzir conflito na wave 4.
+- **Fonte:** [Spring Security — CSRF em SPA](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html), [Angular — segurança](https://angular.dev/best-practices/security)
 
 ## TD-02: Garantia da lotação sob concorrência (R07 e R03)
 
@@ -227,7 +244,11 @@ A resposta HTTP mais lenta, com 100 compras simultâneas no mesmo evento, levou 
 
 **Recommendation:** Option A, porque cobre as regras do servidor e do banco com o mínimo de peças, e a tela já tem um avaliador independente.
 
-**Decision:** Option A — `node:test` contra Postgres real, com lint, tipos e a rajada nos gates. Aprovada pelo usuário em 2026-12-31, conforme a recomendação.
+**Decision:** Option A adaptada à stack da TD-01 — JUnit contra Postgres real no backend, com a rajada de 30 compras em 10 eventos novos, e Vitest, que já vem no projeto Angular, no frontend. Tudo em container, com banco próprio e gateway acelerado. Lint e compilação dos dois lados também são gates; as ferramentas de lint ficam para a spec da F01.
+
+**Revisions:**
+- **2027-01-01:** trocou as ferramentas por causa da mudança na TD-01; a estratégia é a mesma. Com a tela separada, uma quebra entre Angular e API só aparece na avaliação em navegador, então esse passo fica mais importante. Decisão anterior: "Option A — `node:test` contra Postgres real, com lint, tipos e a rajada nos gates. Aprovada pelo usuário em 2026-12-31, conforme a recomendação."
+- **Fonte:** [Spring Boot — testes](https://docs.spring.io/spring-boot/reference/testing/index.html), [Angular — testes](https://angular.dev/guide/testing)
 
 ## TD-07: Portas do host por worktree
 
@@ -291,7 +312,11 @@ Cuidado para o fechamento: o Compose tira o nome do projeto do nome da pasta. Um
 
 **Recommendation:** Option A, porque as regras críticas são comandos SQL específicos e é melhor lê-los como tal na revisão.
 
-**Decision:** Option A — SQL direto com `pg`, dentro dos repositórios, e migrações com node-pg-migrate. Aprovada pelo usuário em 2027-01-01, conforme a recomendação.
+**Decision:** Option A adaptada à stack da TD-01 — SQL direto com `JdbcClient`, dentro dos repositórios, e migrações com Flyway.
+
+**Revisions:**
+- **2027-01-01:** trocou as ferramentas por causa da mudança na TD-01; o SQL é o mesmo. Os testes em Spring usaram `JdbcClient` e Flyway. O cuidado com a ordem das migrações continua valendo: depois de cada merge da wave 4, recriar o banco com `down.sh` e `up.sh`. Decisão anterior: "Option A — SQL direto com `pg`, dentro dos repositórios, e migrações com node-pg-migrate. Aprovada pelo usuário em 2027-01-01, conforme a recomendação."
+- **Fonte:** [Spring — JdbcClient](https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html), [Spring Boot — Flyway](https://docs.spring.io/spring-boot/how-to/data-initialization.html)
 
 ## TD-09: Organização do código em Domain-Driven Design
 
@@ -300,7 +325,7 @@ Cuidado para o fechamento: o Compose tira o nome do projeto do nome da pasta. Um
 **Options:**
 
 ### Option A: DDD, com domínio isolado de framework e banco
-- Como funciona: um módulo por contexto, com as camadas `domain`, `application`, `infrastructure` e `api`. O domínio não importa Fastify nem `pg`; os repositórios têm interface no domínio e implementação na infraestrutura.
+- Como funciona: um módulo por contexto, com as camadas `domain`, `application`, `infrastructure` e `api`. O domínio não importa o framework web nem o acesso ao banco; os repositórios têm interface no domínio e implementação na infraestrutura.
 - A favor: as regras de R01 a R12 ficam em um lugar, testáveis sem banco. Vitrine e API usam o mesmo caso de uso de compra.
 - Contra: mais arquivos e mapeamentos em um produto pequeno. Regras que dependem de concorrência não cabem só no domínio.
 - Fonte: `.agents/rules/architecture-ddd.md`, [Domain-Driven Design Reference](https://www.domainlanguage.com/ddd/reference/)
@@ -328,12 +353,12 @@ A divisão em contextos e a estrutura de pastas ficam para a spec da F01.
 
 | ID | Decisão | Recomendação | Escolha |
 |---|---|---|---|
-| TD-01 | Stack | C: Spring Boot 4, Thymeleaf, Java 25, Postgres 18 | A: Fastify 5, Eta, Node 24, Postgres 18 |
+| TD-01 | Stack | C: Spring Boot 4, Thymeleaf, Java 25, Postgres 18 | D: Spring Boot 4, Java 25, Angular 22, Postgres 18 (revisada) |
 | TD-02 | Lotação sob concorrência | A: bloqueio da linha do evento e contagem | A |
 | TD-03 | Resposta do gateway | A: agendada no ingresso, com laço no Postgres | A |
 | TD-04 | Cancelamento | A: uma transação na requisição | A |
 | TD-05 | Gateway simulado | A: módulo interno, sorteio de 2 a 4 s e de 30 a 38 s | A |
-| TD-06 | Testes e gates | A: `node:test`, Postgres real e rajada nos gates | A |
+| TD-06 | Testes e gates | A: `node:test`, Postgres real e rajada nos gates | A, com JUnit e Vitest (revisada) |
 | TD-07 | Portas por worktree | A: porta livre, reaproveitada pelo `up.sh` | A, com padrão 4123 |
-| TD-08 | Acesso ao banco | A: SQL com `pg` e node-pg-migrate | A |
+| TD-08 | Acesso ao banco | A: SQL com `pg` e node-pg-migrate | A, com `JdbcClient` e Flyway (revisada) |
 | TD-09 | Organização do código | A: DDD, com o SQL de bloqueio nos repositórios | A |
