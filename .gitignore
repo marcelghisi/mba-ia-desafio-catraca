@@ -8,3 +8,7 @@ __pycache__/
 .claude/worktrees/
 .claude/settings.local.json
 .orchestrate.lock
+.web-port
+target/
+dist/
+.angular/

@@ -1,0 +1,195 @@
+openapi: 3.0.3
+info:
+  title: Catraca, API interna de contas e acesso
+  version: 1.0.0
+  description: >
+    Métodos que alteram estado exigem o cabeçalho X-XSRF-TOKEN com o valor do cookie XSRF-TOKEN,
+    entregue em qualquer resposta. Sem ele, a resposta é 403 com o erro forbidden.
+servers:
+  - url: /
+paths:
+  /api/internal/session:
+    get:
+      operationId: getSession
+      summary: Consultar a sessão
+      responses:
+        "200":
+          $ref: "#/components/responses/Session"
+    post:
+      operationId: login
+      summary: Entrar
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/Credentials"
+      responses:
+        "200":
+          $ref: "#/components/responses/Session"
+        "401":
+          description: invalid_credentials, sem dizer se o erro é no e-mail ou na senha
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    delete:
+      operationId: logout
+      summary: Sair
+      responses:
+        "204":
+          description: sessão encerrada; sem sessão, responde igual
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/internal/accounts:
+    post:
+      operationId: registerParticipant
+      summary: Cadastrar participante
+      description: Cria sempre uma conta de participante e não inicia sessão.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Registration"
+      responses:
+        "201":
+          description: conta criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: email_already_registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: invalid_request, com os campos inválidos em fields
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/internal/organizer/profile:
+    get:
+      operationId: getOrganizerProfile
+      summary: Perfil do organizador
+      responses:
+        "200":
+          description: perfil de quem está na sessão
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizerProfile"
+        "401":
+          description: unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+components:
+  responses:
+    Session:
+      description: situação da sessão; user só aparece com sessão aberta
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Session"
+    Forbidden:
+      description: forbidden; papel sem permissão, ou token CSRF ausente ou inválido
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Role:
+      type: string
+      enum: [ORGANIZER, PARTICIPANT]
+    Account:
+      type: object
+      additionalProperties: false
+      required: [id, name, email, role]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          $ref: "#/components/schemas/Role"
+    OrganizerProfile:
+      type: object
+      additionalProperties: false
+      required: [id, name, email]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+    Session:
+      type: object
+      additionalProperties: false
+      required: [authenticated]
+      properties:
+        authenticated:
+          type: boolean
+        user:
+          $ref: "#/components/schemas/Account"
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+    Registration:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        email:
+          type: string
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          description: até 72 bytes em UTF-8
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string
+        fields:
+          type: array
+          description: só aparece em invalid_request
+          items:
+            $ref: "#/components/schemas/FieldError"
+    FieldError:
+      type: object
+      additionalProperties: false
+      required: [field, code]
+      properties:
+        field:
+          type: string
+        code:
+          type: string
+          enum: [required, malformed, too_long]

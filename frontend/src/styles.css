@@ -1,0 +1,249 @@
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1f2937;
+  --text-muted: #4b5563;
+  --line: #d9dee5;
+  --field-border: #768294;
+  --accent: #0f6b63;
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --danger-bg: #fdecea;
+  --success: #166534;
+  --success-bg: #e3f6e9;
+  --pending: #854d0e;
+  --pending-bg: #fef3c7;
+  --neutral: #374151;
+  --neutral-bg: #e5e7eb;
+  --info: #1e40af;
+  --info-bg: #dfeafe;
+  --radius: 6px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 Inter, system-ui, sans-serif;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.small {
+  font-size: 14px;
+}
+
+/* Page */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 64px;
+  padding: 0 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar .brand {
+  margin-right: auto;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.topbar .person {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page {
+  display: grid;
+  gap: 24px;
+  padding: 32px;
+}
+
+/* The routed page, which Angular inserts right after the outlet */
+.page > router-outlet + * {
+  display: grid;
+  gap: 24px;
+}
+
+/* Form */
+.form-panel {
+  display: grid;
+  gap: 20px;
+  width: 400px;
+  margin: 32px auto;
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+.field label {
+  font-size: 14px;
+}
+
+.field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+}
+
+.field input[aria-invalid='true'] {
+  border: 2px solid var(--danger);
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.button,
+.button-secondary {
+  padding: 0 16px;
+  font: inherit;
+  font-weight: 600;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.button {
+  height: 44px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
+}
+
+.button-secondary {
+  height: 40px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--field-border);
+}
+
+.button:disabled,
+.button-secondary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Notice */
+.notice {
+  padding: 12px;
+  font-size: 14px;
+  border-radius: var(--radius);
+}
+
+.notice-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.notice-success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+/* Status tag */
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: var(--radius);
+}
+
+.tag-success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.tag-pending {
+  background: var(--pending-bg);
+  color: var(--pending);
+}
+
+.tag-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.tag-neutral {
+  background: var(--neutral-bg);
+  color: var(--neutral);
+}
+
+.tag-info {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+/* Table */
+.table {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-collapse: collapse;
+}
+
+.table th {
+  height: 44px;
+  padding: 0 16px;
+  background: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.table td {
+  height: 60px;
+  padding: 0 16px;
+  border-top: 1px solid var(--line);
+}

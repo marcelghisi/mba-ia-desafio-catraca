@@ -2,34 +2,51 @@
 
 MVP de venda de ingressos para eventos pequenos, construído por agentes a partir de um brief de uma página. Desafio do MBA em Engenharia de Software com IA da Full Cycle ([enunciado](docs/ENUNCIADO.md)).
 
-> **Em construção.** O repositório tem, por enquanto, o enunciado, o plano e as skills dos agentes. O produto ainda não existe, e os trechos marcados como PENDENTE são preenchidos conforme as features entram na `main`.
+> **Em construção.** Já existem o ambiente, as contas e o acesso por papel. Eventos, compra, API de parceiros, check-in, cancelamento e painel chegam com as próximas features. Os trechos marcados como PENDENTE são preenchidos conforme elas entram na `main`.
 
 ## Como rodar
 
-Pré-requisitos: Docker e Git.
+Pré-requisitos: Docker com Compose e Git. Em uma worktree, também Node LTS, usado só para achar uma porta livre.
 
 | Ação | Comando |
 |---|---|
-| Subir, com a seed | `./scripts/up.sh` (PENDENTE) |
-| Derrubar | `./scripts/down.sh` (PENDENTE) |
-| Gates e testes | `./scripts/gates.sh` (PENDENTE) |
+| Subir, com a seed | `./scripts/up.sh` |
+| Derrubar, inclusive os dados | `./scripts/down.sh` |
+| Repetir a seed com o produto no ar | `./scripts/seed.sh` |
+| Gates e testes | `./scripts/gates.sh` |
+
+A primeira subida baixa imagens e dependências e leva alguns minutos; as seguintes levam segundos. Nenhuma variável de ambiente nem chave de pagamento é necessária.
 
 ## Endereços
 
-PENDENTE: produto (`$WEB`) e API de parceiros (`$API`).
+| O quê | Endereço |
+|---|---|
+| Produto (`$WEB`) | `http://localhost:4123` |
+| API de parceiros (`$API`) | `http://localhost:4123` (as rotas `/api/partner/**` estão PENDENTES) |
+
+Se a porta 4123 estiver ocupada, libere-a ou escolha outra: `WEB_PORT=4200 ./scripts/up.sh`. Em uma worktree, o `up.sh` escolhe uma porta livre e a reutiliza nas próximas subidas. O endereço que vale é sempre o que o comando imprime.
 
 ## Credenciais
 
-PENDENTE: organizador A, organizador B, participante da seed e chave de parceiro. Todas fictícias, só para uso local.
+Todas fictícias, só para uso local. Quem cria é a seed.
+
+| Conta | E-mail | Senha |
+|---|---|---|
+| Organizador A | `organizador1@example.com` | `organizador1` |
+| Organizador B | `organizador2@example.com` | `organizador2` |
+| Participante da seed | `participante1@example.com` | `participante1` |
+
+Chave de parceiro (`$KEY`): `parceiro1`, enviada no cabeçalho `X-Api-Key`.
 
 ## Mapa dos artefatos
 
 | Artefato | Onde |
 |---|---|
-| PRD | `docs/PRD.md` (PENDENTE) |
-| Features: spec, plano, contrato e relatórios | `docs/F<ID>-<slug>/` (PENDENTE) |
-| Arquivo de estado | `docs/prd_progress.json` (PENDENTE) |
-| Decisões técnicas | `docs/decisions/` (PENDENTE) |
+| PRD | `docs/PRD.md` |
+| Features: spec, plano, contrato e relatórios | `docs/F<ID>-<slug>/` |
+| Arquivo de estado | `docs/prd_progress.json` |
+| Decisões técnicas | `docs/decisions/` |
+| Backend, frontend e contrato da API interna | `backend/`, `frontend/` e `api/` |
 | Guia dos agentes | [AGENTS.md](AGENTS.md) |
 | Plano de entrega | [docs/plano-de-entrega.md](docs/plano-de-entrega.md) |
 | Skills | [.claude/skills](.claude/skills) |
@@ -37,7 +54,8 @@ PENDENTE: organizador A, organizador B, participante da seed e chave de parceiro
 
 ## Decisões
 
-PENDENTE: stack e por quê, garantia da lotação sob concorrência, resposta assíncrona do gateway e isolamento da avaliação.
+- **Stack:** Spring Boot 4 (Java 25), Angular 22 e Postgres 18. É a combinação que o autor domina, o que permite julgar na revisão as transações e os bloqueios de que a lotação depende. O Spring serve o Angular compilado, então o produto são dois containers, `web` e `db`, em um único endereço. As alternativas e os testes estão na TD-01 de [technical-decisions-fundacao.md](docs/decisions/technical-decisions-fundacao.md).
+- PENDENTE: garantia da lotação sob concorrência, resposta assíncrona do gateway e isolamento da avaliação.
 
 ## Créditos
 
