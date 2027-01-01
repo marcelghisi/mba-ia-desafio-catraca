@@ -226,7 +226,8 @@ def check_state(root, prd):
 
 
 def fetch_prs(root):
-    code, raw = run(["gh", "pr", "list", "--state", "all", "--limit", "100",
+    # why: o GitHub recusa consultas de mais de 500 mil nós e conta PRs x 100 commits x 100 autores, existam ou não
+    code, raw = run(["gh", "pr", "list", "--state", "all", "--limit", "40",
                      "--json", "number,url,state,headRefName,commits"], root)
     return json.loads(raw) if code == 0 and raw else None
 

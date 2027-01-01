@@ -96,7 +96,7 @@ Qualquer número com 16 dígitos serve; o que decide a resposta é o final. Nenh
 | Guia dos agentes | [AGENTS.md](AGENTS.md) |
 | Plano de entrega | [docs/plano-de-entrega.md](docs/plano-de-entrega.md) |
 | Skills | [.claude/skills](.claude/skills) |
-| PRs da wave paralela | PENDENTE |
+| PRs da wave paralela | [#8, F04 API de parceiros](https://github.com/marcelghisi/mba-ia-desafio-catraca/pull/8), [#9, F05 Check-in](https://github.com/marcelghisi/mba-ia-desafio-catraca/pull/9), [#10, F06 Cancelamento](https://github.com/marcelghisi/mba-ia-desafio-catraca/pull/10) |
 
 ## Decisões
 
