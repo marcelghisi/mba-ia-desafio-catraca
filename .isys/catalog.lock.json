@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "applied": {
+    "fragment/architecture/architecture-ddd": {
+      "ref": "architecture/architecture-ddd@v1",
+      "kind": "Fragment",
+      "catalogRevision": "9913727ade3a",
+      "items": [
+        "Fragment/architecture/architecture-ddd@v1"
+      ],
+      "files": [
+        ".agents/rules/architecture-ddd.md",
+        "AGENTS.md"
+      ]
+    },
+    "fragment/architecture/architecture-principles": {
+      "ref": "architecture/architecture-principles@v1",
+      "kind": "Fragment",
+      "catalogRevision": "9913727ade3a",
+      "items": [
+        "Fragment/architecture/architecture-principles@v1"
+      ],
+      "files": [
+        "AGENTS.md"
+      ]
+    },
+    "fragment/practices/rules-tdd": {
+      "ref": "practices/rules-tdd@v1",
+      "kind": "Fragment",
+      "catalogRevision": "9913727ade3a",
+      "items": [
+        "Fragment/practices/rules-tdd@v1"
+      ],
+      "files": [
+        ".agents/rules/rules-tdd.md",
+        "AGENTS.md"
+      ]
+    }
+  }
+}

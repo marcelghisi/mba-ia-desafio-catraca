@@ -51,3 +51,41 @@ Venda de ingressos para eventos pequenos. O brief, com as regras R01 a R13 e o c
 ## Fluxo
 
 `/prd-writer` → `/research` → por wave: `/spec-writer` → `/implement-and-evaluate` (uma feature) ou `/implement-and-evaluate-tmux` (wave paralela) → PRs e merge. Em dúvida, `/follow-fcworkflow`.
+
+<!-- isys:begin fragment/architecture/architecture-ddd@v1 -->
+<!-- Managed by the Isys Catalog plugin from Fragment/architecture/architecture-ddd@v1. Change it in the GitOps catalog, not here. -->
+
+## Project rules
+
+Read and follow every rule file below before you change code; they are part of these instructions.
+
+- [Architecture — Domain-Driven Design (DDD)](.agents/rules/architecture-ddd.md)
+
+<!-- isys:end fragment/architecture/architecture-ddd -->
+
+<!-- isys:begin fragment/architecture/architecture-principles@v1 -->
+<!-- Managed by the Isys Catalog plugin from Fragment/architecture/architecture-principles@v1. Change it in the GitOps catalog, not here. -->
+
+## Architecture principles
+
+Objectives: maintainability, scalability, testability, observability, security.
+
+- **Respect existing architectural boundaries**; do not bypass established layers; no circular dependencies.
+- Dependency direction: **Domain → Application → Infrastructure**. Infrastructure must NOT depend on Domain.
+- **API design**: explicit contracts; version external APIs; keep backward compatibility whenever possible.
+- **Error handling**: fail fast; log meaningful information; return actionable errors.
+- **Observability**: provide logging and metrics (and tracing when applicable).
+- Security requirements take precedence over convenience.
+
+<!-- isys:end fragment/architecture/architecture-principles -->
+
+<!-- isys:begin fragment/practices/rules-tdd@v1 -->
+<!-- Managed by the Isys Catalog plugin from Fragment/practices/rules-tdd@v1. Change it in the GitOps catalog, not here. -->
+
+## Project rules
+
+Read and follow every rule file below before you change code; they are part of these instructions.
+
+- [TDD discipline (RED -> GREEN -> slice)](.agents/rules/rules-tdd.md)
+
+<!-- isys:end fragment/practices/rules-tdd -->
