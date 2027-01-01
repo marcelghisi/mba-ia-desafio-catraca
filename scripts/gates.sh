@@ -33,6 +33,7 @@ in_frontend() {
 
 gates_compose build
 
+gate "Tipos da API atualizados" in_frontend npm run check --prefix ../tools/api-types
 gate "Frontend: lint" in_frontend npm run lint
 gate "Frontend: testes" in_frontend npm test
 gate "Frontend: compilação" in_frontend npm run build

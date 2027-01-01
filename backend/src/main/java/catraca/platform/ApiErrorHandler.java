@@ -8,14 +8,27 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import catraca.shared.InvalidFields;
 
 @RestControllerAdvice
 public class ApiErrorHandler {
 
     private static final Logger log = LoggerFactory.getLogger(ApiErrorHandler.class);
+
+    @ExceptionHandler
+    ResponseEntity<ErrorBody> invalidFields(InvalidFields invalid) {
+        return respond(HttpStatus.UNPROCESSABLE_CONTENT, ErrorBody.of(invalid));
+    }
+
+    @ExceptionHandler
+    ResponseEntity<ErrorBody> unreadableBody(HttpMessageNotReadableException unreadable) {
+        return respond(HttpStatus.UNPROCESSABLE_CONTENT, ErrorBody.of("invalid_request"));
+    }
 
     @ExceptionHandler
     ResponseEntity<ErrorBody> unexpected(Exception cause) {
