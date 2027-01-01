@@ -15,6 +15,11 @@ server:
         http-only: true
         same-site: lax
 
+catraca:
+  gateway:
+    # Divides the delays of the simulated gateway. Set only in compose.gates.yaml.
+    speedup: ${GATEWAY_SPEEDUP:1}
+
 management:
   endpoints:
     web:

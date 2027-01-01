@@ -43,7 +43,6 @@ class EditEventTest {
     @Autowired
     PlatformTransactionManager transactions;
 
-    /** There is no way to buy a ticket yet, so the seats taken are given here. */
     @MockitoBean
     OccupiedSeats occupiedSeats;
 

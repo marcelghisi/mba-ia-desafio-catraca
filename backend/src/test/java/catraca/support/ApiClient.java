@@ -38,6 +38,7 @@ public final class ApiClient {
 
     public static final String SHOWCASE = "/api/internal/events";
     public static final String ORGANIZER_EVENTS = "/api/internal/organizer/events";
+    public static final String TICKETS = "/api/internal/tickets";
 
     private static final String UNDECLARED_ROUTE = "validation.request.path.missing";
     private static final List<OpenApiInteractionValidator> CONTRACTS = contracts();

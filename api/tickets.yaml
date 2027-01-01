@@ -1,0 +1,142 @@
+openapi: 3.0.3
+info:
+  title: Catraca, API interna de compra e ingressos
+  version: 1.0.0
+  description: >
+    Métodos que alteram estado exigem o cabeçalho X-XSRF-TOKEN com o valor do cookie XSRF-TOKEN,
+    entregue em qualquer resposta. Sem ele, a resposta é 403 com o erro forbidden.
+    As verificações seguem a ordem 401, 403, 422, 404 e 409.
+servers:
+  - url: /
+paths:
+  /api/internal/events/{eventId}/purchases:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        description: identificador mal formado responde como evento inexistente
+        schema:
+          type: string
+    post:
+      operationId: purchaseTicket
+      summary: Comprar um ingresso
+      description: >
+        Só para participantes. Responde sem esperar o gateway: o ingresso nasce sempre PENDING e muda de status
+        quando a resposta do gateway chega.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Purchase"
+      responses:
+        "201":
+          description: o ingresso criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: event_not_available; inexistente, em rascunho, cancelado ou com identificador mal formado, sem distinção
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: sold_out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: invalid_request, com cardNumber em fields; nada é gravado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/internal/tickets:
+    get:
+      operationId: listOwnTickets
+      summary: Meus ingressos
+      description: Só os ingressos da conta da sessão, da compra mais recente para a mais antiga.
+      responses:
+        "200":
+          description: ingressos do participante
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ticket"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+components:
+  responses:
+    Unauthenticated:
+      description: unauthenticated
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: forbidden; papel sem permissão, ou token CSRF ausente ou inválido
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Purchase:
+      type: object
+      required: [cardNumber]
+      properties:
+        cardNumber:
+          type: string
+          pattern: '^[0-9]{16}$'
+          description: exatamente 16 dígitos; nunca é gravado
+    TicketStatus:
+      type: string
+      enum: [PENDING, CONFIRMED, DECLINED, CANCELLED, REFUNDED]
+    Ticket:
+      type: object
+      additionalProperties: false
+      required: [id, eventName, status, code]
+      properties:
+        id:
+          type: string
+          format: uuid
+        eventName:
+          type: string
+        status:
+          $ref: "#/components/schemas/TicketStatus"
+        code:
+          type: string
+          minLength: 8
+          maxLength: 8
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string
+        fields:
+          type: array
+          description: só aparece em invalid_request
+          items:
+            $ref: "#/components/schemas/FieldError"
+    FieldError:
+      type: object
+      additionalProperties: false
+      required: [field, code]
+      properties:
+        field:
+          type: string
+        code:
+          type: string
+          enum: [required, malformed]

@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 import catraca.ticketing.domain.Event;
 import catraca.ticketing.domain.Events;
@@ -22,6 +24,8 @@ public class Showcase {
         this.occupiedSeats = occupiedSeats;
     }
 
+    /** Both queries see the same moment, so that a capacity never comes with the tickets of a later one. */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public List<Item> list() {
         List<Event> published = events.published();
         Map<UUID, Integer> occupied = occupiedSeats.countForAll(published.stream().map(Event::id).toList());

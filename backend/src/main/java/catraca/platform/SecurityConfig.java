@@ -46,6 +46,8 @@ public class SecurityConfig {
         return http
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/api/internal/organizer/**").hasRole("ORGANIZER")
+                        .requestMatchers("/api/internal/events/*/purchases", "/api/internal/tickets")
+                        .hasRole("PARTICIPANT")
                         .anyRequest().permitAll())
                 .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens))
                 .requestCache(cache -> cache.disable())

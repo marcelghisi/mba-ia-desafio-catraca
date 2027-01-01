@@ -58,6 +58,34 @@ abstract class EventApiTest {
         return id;
     }
 
+    /** A participant registered just now, with no ticket. */
+    ApiClient newParticipant() {
+        ApiClient client = ApiClient.visitor(port);
+        String email = "p" + UUID.randomUUID() + "@example.com";
+        assertThat(client.postJson(ApiClient.ACCOUNTS, Json.registration("Pessoa nova", email, "senha")).statusCode())
+                .isEqualTo(201);
+        assertThat(client.login(email, "senha").statusCode()).isEqualTo(200);
+        return client;
+    }
+
+    static HttpResponse<String> purchase(ApiClient buyer, String eventId, String lastFour) {
+        return buyer.postJson(purchasesOf(eventId), cardJson("400000000000" + lastFour));
+    }
+
+    static String cardJson(String cardNumber) {
+        return "{\"cardNumber\":\"" + cardNumber + "\"}";
+    }
+
+    List<Map<String, Object>> ticketsOf(String eventId) {
+        return db.sql("SELECT * FROM tickets WHERE event_id = ? ORDER BY created_at")
+                .param(UUID.fromString(eventId)).query().listOfRows();
+    }
+
+    int availableSeats(String eventId) {
+        return showcase().stream().filter(event -> event.get("id").asString().equals(eventId)).findAny().orElseThrow()
+                .get("availableSeats").asInt();
+    }
+
     /** No action of the product cancels an event yet. */
     void cancelInDatabase(String id) {
         db.sql("UPDATE events SET status = 'CANCELLED' WHERE id = ?").param(UUID.fromString(id)).update();
@@ -85,6 +113,10 @@ abstract class EventApiTest {
 
     static String pathOf(String id) {
         return ORGANIZER_EVENTS + "/" + id;
+    }
+
+    static String purchasesOf(String id) {
+        return SHOWCASE + "/" + id + "/purchases";
     }
 
     static String publicationOf(String id) {
