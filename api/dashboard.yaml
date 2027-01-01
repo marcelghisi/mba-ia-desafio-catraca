@@ -1,0 +1,90 @@
+openapi: 3.0.3
+info:
+  title: Catraca, API interna do painel
+  version: 1.0.0
+  description: >
+    As verificações seguem a ordem 401, 403 e 404. Nenhum número é guardado: todos são calculados a partir dos
+    ingressos, em uma leitura só.
+servers:
+  - url: /
+paths:
+  /api/internal/organizer/events/{eventId}/dashboard:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        description: identificador mal formado responde como evento inexistente
+        schema:
+          type: string
+    get:
+      operationId: getEventDashboard
+      summary: Consultar o painel do evento
+      description: Só para o organizador dono do evento, em qualquer situação do evento, inclusive rascunho.
+      responses:
+        "200":
+          description: os números do evento, todos do mesmo instante
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+        "401":
+          description: unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: forbidden; papel sem permissão
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: event_not_found; inexistente, de outro organizador ou com identificador mal formado, sem distinção
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    Dashboard:
+      type: object
+      additionalProperties: false
+      required: [confirmed, pending, checkIns, availableSeats, revenueCents, refunded]
+      properties:
+        confirmed:
+          type: integer
+          format: int64
+          minimum: 0
+          description: ingressos confirmados, com ou sem check-in
+        pending:
+          type: integer
+          format: int64
+          minimum: 0
+          description: ingressos pendentes
+        checkIns:
+          type: integer
+          format: int64
+          minimum: 0
+          description: ingressos confirmados que já passaram pelo check-in
+        availableSeats:
+          type: integer
+          minimum: 0
+          description: lotação menos pendentes e confirmados; zero em evento cancelado
+        revenueCents:
+          type: integer
+          format: int64
+          minimum: 0
+          description: soma do valor pago pelos ingressos confirmados, em centavos
+        refunded:
+          type: integer
+          format: int64
+          minimum: 0
+          description: ingressos estornados, com ou sem check-in
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string

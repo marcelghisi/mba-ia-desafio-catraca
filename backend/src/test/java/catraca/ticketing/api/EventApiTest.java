@@ -139,4 +139,18 @@ abstract class EventApiTest {
     static String cancellationOf(String id) {
         return pathOf(id) + "/cancellation";
     }
+
+    static String dashboardOf(String id) {
+        return pathOf(id) + "/dashboard";
+    }
+
+    /** The numbers in the order in which the page shows them; the whole body is compared, so nothing else comes along. */
+    void assertDashboard(String id, long confirmed, long pending, long checkIns, int availableSeats,
+            long revenueCents, long refunded) {
+        HttpResponse<String> response = owner.get(dashboardOf(id));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        assertThat(response.body()).isEqualTo("""
+                {"confirmed":%d,"pending":%d,"checkIns":%d,"availableSeats":%d,"revenueCents":%d,"refunded":%d}"""
+                .formatted(confirmed, pending, checkIns, availableSeats, revenueCents, refunded));
+    }
 }
