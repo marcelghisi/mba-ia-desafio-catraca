@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos, construído por agentes a partir de um brief de uma página. Desafio do MBA em Engenharia de Software com IA da Full Cycle ([enunciado](docs/ENUNCIADO.md)).
 
-> **Em construção.** As funcionalidades do brief já existem. Os trechos marcados como PENDENTE são preenchidos até a entrega.
+As sete features do [PRD](docs/PRD.md) estão prontas, avaliadas contra os próprios contratos e integradas na `main`.
 
 ## Como rodar
 
@@ -38,7 +38,7 @@ Todas fictícias, só para uso local. Quem cria é a seed.
 
 Chave de parceiro (`$KEY`): `parceiro1`, enviada no cabeçalho `X-Api-Key`.
 
-## O que já funciona
+## O que o produto faz
 
 - **Vitrine**, em `/`: eventos publicados com data, local, preço e vagas disponíveis, sem login.
 - **Área de organizador**, em `/organizer`: cada organizador vê, cria, edita e publica só os próprios eventos. Cada evento tem uma página de gestão em `/organizer/events/<id>`.
@@ -48,6 +48,8 @@ Chave de parceiro (`$KEY`): `parceiro1`, enviada no cabeçalho `X-Api-Key`.
 - **API de parceiros**, em `/api/partner`: lista os eventos à venda, vende ingressos sobre as mesmas vagas da vitrine e consulta o ingresso de qualquer canal.
 - **Check-in**, na página de gestão de um evento publicado: o organizador informa o código do ingresso e vê na hora se a entrada foi liberada. Cada ingresso entra uma única vez.
 - **Painel**, no alto da página de gestão, em qualquer situação do evento: Confirmados, Pendentes, Check-ins, Vagas disponíveis, Receita e Estornados. Os números mudam depois de cada ação do organizador na página; para ver vendas e respostas do gateway, recarregue-a.
+
+A página de gestão tem duas colunas e se reorganiza em janelas estreitas. O produto é para navegador de computador; não há versão para celular.
 
 A seed não cria eventos: entre como organizador e use "Criar evento". Datas e horas são sempre as de São Paulo.
 
@@ -85,6 +87,15 @@ Qualquer número com 16 dígitos serve; o que decide a resposta é o final. Nenh
 | 0004 | `4000000000000004` | recusado | 30 a 40 s |
 | qualquer outro | `4000000000000009` | recusado | 2 a 5 s |
 
+## Além do mínimo do brief
+
+- **Painel atualizado depois de cada ação.** O brief aceita só recarregar a página. Aqui, salvar, publicar, cancelar ou fazer check-in já traz os números novos, para a tela nunca mostrar "cancelado" ao lado da receita antiga.
+- **Painel de um único instante.** Evento e ingressos são lidos na mesma transação: uma consulta durante o cancelamento mostra o antes ou o depois, nunca uma mistura.
+- **Disputas provadas nos gates.** Além das 30 compras simultâneas pela API: compras divididas entre vitrine e API, redução de lotação durante as compras, compras e respostas do gateway durante o cancelamento e dois check-ins do mesmo ingresso ao mesmo tempo.
+- **Contrato da API conferido por máquina.** Os testes do backend validam as respostas contra os arquivos de `api/`, e os tipos do Angular são gerados deles.
+- **Ambiente por worktree.** Cada worktree sobe com portas, banco e containers próprios, sem configuração.
+- **Conferência da entrega por script.** `python3 .claude/skills/follow-fcworkflow/scripts/status.py` mostra a etapa do projeto e, com `--check`, confere PRD, contratos, relatórios, arquivo de estado, PRs paralelos e ambiente. É opcional e pede Python 3 e `gh` na máquina.
+
 ## Mapa dos artefatos
 
 | Artefato | Onde |
@@ -104,7 +115,8 @@ Qualquer número com 16 dígitos serve; o que decide a resposta é o final. Nenh
 - **Stack:** Spring Boot 4 (Java 25), Angular 22 e Postgres 18. É a combinação que o autor domina, o que permite julgar na revisão as transações e os bloqueios de que a lotação depende. O Spring serve o Angular compilado, então o produto são dois containers, `web` e `db`, em um único endereço. As alternativas e os testes estão na TD-01 de [technical-decisions-fundacao.md](docs/decisions/technical-decisions-fundacao.md).
 - **Lotação sob concorrência (R07):** toda compra passa por um único caso de uso, que bloqueia a linha do evento no Postgres (`SELECT ... FOR UPDATE`) e só depois, em outro comando, conta os ingressos pendentes e confirmados. As compras do mesmo evento entram em fila, então duas nunca veem a mesma vaga livre. A edição da lotação começa pelo mesmo bloqueio. Não há contador de vagas para divergir dos ingressos. Os gates repetem, em 10 eventos novos, 30 compras simultâneas para 5 vagas, e também compras disputando com reduções de lotação. Detalhes na TD-02.
 - **Resposta assíncrona do gateway (R06 e R08):** a compra responde sem esperar. O ingresso pendente é gravado junto com a resposta que o gateway dará e o momento dela, e um laço a cada 250 ms aplica as que venceram, só em ingressos ainda pendentes. Se o processo cair, nada se perde: ao voltar, o laço continua de onde parou. O número do cartão não é gravado. Só os gates aceleram os prazos, com `GATEWAY_SPEEDUP` em `compose.gates.yaml`. Detalhes nas TD-03 e TD-05.
-- PENDENTE: isolamento da avaliação.
+- **Painel (R12):** nenhum número é guardado. Os seis são calculados a partir dos ingressos, com as definições do brief em um único lugar do domínio, que olha primeiro o status. Por isso um ingresso estornado, mesmo com check-in e valor pago registrados, não entra em Receita nem em Check-ins.
+- **Avaliação isolada da implementação:** quem implementa não avalia. Cada feature é implementada por um agente e avaliada por outro, em subagente novo e de contexto vazio, que recebe a pasta da feature e exercita cada item do contrato no produto no ar, por HTTP, navegador e banco. Correção também é seguida de avaliação por um agente novo. Cada avaliação gera um relatório com data, commit, ferramenta, modelo, veredito e evidência de cada item; um script confere se ele está completo, e ele é commitado uma única vez, inclusive quando reprova. Foi o que aconteceu na F01: o primeiro relatório reprovou um item da seed, a correção entrou e o segundo aprovou tudo. As features da wave paralela foram avaliadas em suas branches e de novo depois de integradas.
 
 ## Créditos
 
