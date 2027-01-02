@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { components } from '../../api/events.api';
@@ -8,13 +8,20 @@ import { UNEXPECTED_ERROR } from '../../core/messages';
 import { RestrictedComponent } from '../../core/restricted.component';
 import { CancelEventComponent } from './cancel-event.component';
 import { CheckInComponent } from './check-in.component';
+import { DashboardComponent } from './dashboard.component';
 import { EventFormComponent, TypedEvent } from './event-form.component';
 
 type Event = components['schemas']['Event'];
 
 @Component({
   selector: 'app-manage-event-page',
-  imports: [CancelEventComponent, CheckInComponent, EventFormComponent, RestrictedComponent],
+  imports: [
+    CancelEventComponent,
+    CheckInComponent,
+    DashboardComponent,
+    EventFormComponent,
+    RestrictedComponent,
+  ],
   template: `
     @if (refusal() === 'restricted') {
       <app-restricted area="organizadores" />
@@ -38,54 +45,60 @@ type Event = components['schemas']['Event'];
             </button>
           }
         </div>
-        @if (event.status === 'CANCELLED') {
-          <section class="panel">
-            <h2>Dados do evento</h2>
-            <dl class="details">
-              <div>
-                <dt>Nome</dt>
-                <dd>{{ event.name }}</dd>
+        <app-dashboard [eventId]="event.id" [refused]="refused" />
+        <div class="columns">
+          @if (event.status === 'CANCELLED') {
+            <section class="panel">
+              <h2>Dados do evento</h2>
+              <dl class="details">
+                <div>
+                  <dt>Nome</dt>
+                  <dd>{{ event.name }}</dd>
+                </div>
+                <div>
+                  <dt>Data e hora de início</dt>
+                  <dd>{{ dateText(event.startsAt) }}</dd>
+                </div>
+                <div>
+                  <dt>Local</dt>
+                  <dd>{{ event.venue }}</dd>
+                </div>
+                <div>
+                  <dt>Lotação</dt>
+                  <dd>{{ event.capacity }}</dd>
+                </div>
+                <div>
+                  <dt>Preço (R$)</dt>
+                  <dd>{{ priceInput(event.priceCents) }}</dd>
+                </div>
+              </dl>
+            </section>
+          } @else {
+            <section class="panel">
+              <h2>Editar evento</h2>
+              <app-event-form action="Salvar" [event]="event" [send]="save" />
+              <!-- Always in the page, so that screen readers announce the text when it comes in. -->
+              <div role="status">
+                @if (saved()) {
+                  <p class="notice notice-success">Alterações salvas.</p>
+                }
               </div>
-              <div>
-                <dt>Data e hora de início</dt>
-                <dd>{{ dateText(event.startsAt) }}</dd>
-              </div>
-              <div>
-                <dt>Local</dt>
-                <dd>{{ event.venue }}</dd>
-              </div>
-              <div>
-                <dt>Lotação</dt>
-                <dd>{{ event.capacity }}</dd>
-              </div>
-              <div>
-                <dt>Preço (R$)</dt>
-                <dd>{{ priceInput(event.priceCents) }}</dd>
-              </div>
-            </dl>
-          </section>
-        } @else {
-          <section class="panel">
-            <h2>Editar evento</h2>
-            <app-event-form action="Salvar" [event]="event" [send]="save" />
-            <!-- Always in the page, so that screen readers announce the text when it comes in. -->
-            <div role="status">
-              @if (saved()) {
-                <p class="notice notice-success">Alterações salvas.</p>
-              }
-            </div>
-          </section>
-          @if (event.status === 'PUBLISHED') {
-            <app-cancel-event [cancelling]="cancelling()" (requested)="cancel()" />
+            </section>
           }
-        }
-        @if (event.status !== 'DRAFT') {
-          <app-check-in
-            [eventId]="event.id"
-            [cancelled]="event.status === 'CANCELLED'"
-            [refused]="refused"
-          />
-        }
+          <div class="column">
+            @if (event.status !== 'DRAFT') {
+              <app-check-in
+                [eventId]="event.id"
+                [cancelled]="event.status === 'CANCELLED'"
+                [refused]="refused"
+                (answered)="refreshDashboard()"
+              />
+            }
+            @if (event.status === 'PUBLISHED') {
+              <app-cancel-event [cancelling]="cancelling()" (requested)="cancel()" />
+            }
+          </div>
+        </div>
       }
     }
   `,
@@ -95,6 +108,8 @@ export class ManageEventPage {
   private readonly url = `/api/internal/organizer/events/${encodeURIComponent(
     inject(ActivatedRoute).snapshot.paramMap.get('id')!,
   )}`;
+
+  private readonly dashboard = viewChild(DashboardComponent);
 
   protected readonly event = signal<Event | null>(null);
   protected readonly refusal = signal<'restricted' | 'not-found' | null>(null);
@@ -116,7 +131,7 @@ export class ManageEventPage {
     this.error.set('');
     this.saved.set(false);
     try {
-      this.event.set(await firstValueFrom(this.http.post<Event>(`${this.url}/publication`, null)));
+      this.show(await firstValueFrom(this.http.post<Event>(`${this.url}/publication`, null)));
     } catch (failure) {
       if (!(await this.refused(failure))) this.error.set(UNEXPECTED_ERROR);
     } finally {
@@ -130,7 +145,7 @@ export class ManageEventPage {
     this.error.set('');
     this.saved.set(false);
     try {
-      this.event.set(await firstValueFrom(this.http.post<Event>(`${this.url}/cancellation`, null)));
+      this.show(await firstValueFrom(this.http.post<Event>(`${this.url}/cancellation`, null)));
     } catch (failure) {
       if (!(await this.refused(failure))) {
         this.error.set('Não foi possível cancelar o evento. Tente de novo.');
@@ -145,7 +160,7 @@ export class ManageEventPage {
     this.saved.set(false);
     try {
       const stored = await firstValueFrom(this.http.put<Event>(this.url, typed));
-      this.event.set(stored);
+      this.show(stored);
       this.saved.set(true);
       return stored;
     } catch (failure) {
@@ -154,9 +169,19 @@ export class ManageEventPage {
     }
   };
 
+  protected refreshDashboard(): void {
+    this.dashboard()?.refresh();
+  }
+
+  /** The dashboard searches by itself when it comes in; from then on, each new state of the event asks it again. */
+  private show(event: Event): void {
+    this.event.set(event);
+    this.refreshDashboard();
+  }
+
   private async load(): Promise<void> {
     try {
-      this.event.set(await firstValueFrom(this.http.get<Event>(this.url)));
+      this.show(await firstValueFrom(this.http.get<Event>(this.url)));
     } catch (failure) {
       if (!(await this.refused(failure))) this.error.set(UNEXPECTED_ERROR);
     }

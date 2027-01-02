@@ -110,13 +110,13 @@
         "F05",
         "F06"
       ],
-      "status": "pending",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-12-31T18:53:44Z",
-      "completed_at": null
+      "report_path": "docs/F07-painel-e-encontros-finais/eval-report-2027-01-01T23-55-27Z.md",
+      "started_at": "2027-01-01T23:29:26Z",
+      "updated_at": "2027-01-02T00:03:05Z",
+      "completed_at": "2027-01-02T00:03:05Z"
     }
   }
 }

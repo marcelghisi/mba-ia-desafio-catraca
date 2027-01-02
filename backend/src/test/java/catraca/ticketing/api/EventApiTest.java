@@ -5,10 +5,12 @@ import static catraca.support.ApiClient.SHOWCASE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -138,5 +140,26 @@ abstract class EventApiTest {
 
     static String cancellationOf(String id) {
         return pathOf(id) + "/cancellation";
+    }
+
+    static String dashboardOf(String id) {
+        return pathOf(id) + "/dashboard";
+    }
+
+    /** The numbers in the order in which the page shows them; the whole body is compared, so nothing else comes along. */
+    void assertDashboard(String id, long confirmed, long pending, long checkIns, int availableSeats,
+            long revenueCents, long refunded) {
+        HttpResponse<String> response = owner.get(dashboardOf(id));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        assertThat(response.body()).isEqualTo("""
+                {"confirmed":%d,"pending":%d,"checkIns":%d,"availableSeats":%d,"revenueCents":%d,"refunded":%d}"""
+                .formatted(confirmed, pending, checkIns, availableSeats, revenueCents, refunded));
+    }
+
+    /** The gates speed up the gateway, whose slowest answer then takes 4 seconds. */
+    void waitForDashboard(String id, long confirmed, long pending, long checkIns, int availableSeats,
+            long revenueCents, long refunded) {
+        Awaitility.await().atMost(Duration.ofSeconds(10)).pollInterval(Duration.ofMillis(100)).untilAsserted(
+                () -> assertDashboard(id, confirmed, pending, checkIns, availableSeats, revenueCents, refunded));
     }
 }

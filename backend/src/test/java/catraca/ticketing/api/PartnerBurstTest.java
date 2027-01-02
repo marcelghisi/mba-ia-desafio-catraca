@@ -41,6 +41,7 @@ class PartnerBurstTest extends EventApiTest {
             assertThat(responses).filteredOn(response -> response.statusCode() == 202).hasSize(5);
             assertSoldOut(responses);
             assertThat(ticketsOf(event)).hasSize(5);
+            waitForDashboard(event, 5, 0, 0, 0, 50000, 0);
         }
     }
 
