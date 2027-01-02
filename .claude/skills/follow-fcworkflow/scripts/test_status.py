@@ -176,6 +176,36 @@ class Reports(Repo):
         self.add_reports()
         self.assertTrue(any("não existe neste repositório" in p for p in st.check_reports(self.root, self.prd())))
 
+    def grow_contract(self):
+        self.edit("docs/F01-nome/contract.md", "- given: b", "- given: b\n#### `UI-X-03` — três\n- given: c")
+        self.commit("contrato ganha um item")
+
+    def reevaluate(self, text):
+        self.write("docs/F01-nome/eval-report-2027-01-03T10-00-00Z.md", text)
+        self.commit("nova avaliação")
+
+    def test_relatorio_substituido_vale_pelo_contrato_que_avaliou(self):
+        self.add_reports()
+        self.grow_contract()
+        sha = self.git("rev-parse", "HEAD")
+        self.reevaluate(report_text("F01", sha) + "\n#### `UI-X-03` — três\n**Verdict:** PASS\n\n**Evidence**\n\nHTTP 200\n")
+        self.assertEqual(st.check_reports(self.root, self.prd()), [])
+
+    def test_relatorio_mais_recente_vale_pelo_contrato_atual(self):
+        self.add_reports()
+        self.grow_contract()
+        self.assertTrue(any("UI-X-03 do contrato sem veredito" in p for p in st.check_reports(self.root, self.prd())))
+        self.reevaluate(report_text("F01", self.sha))
+        found = [p for p in st.check_reports(self.root, self.prd()) if "UI-X-03 do contrato sem veredito" in p]
+        self.assertEqual(len(found), 1)
+        self.assertIn("2027-01-03", found[0])
+
+    def test_relatorio_substituido_incompleto_continua_reprovado(self):
+        self.add_reports(evidence="")
+        self.reevaluate(report_text("F01", self.sha))
+        self.assertTrue(any(f"F01-nome/eval-report-{RUN}.md: item API-X-01 sem evidência" in p
+                            for p in st.check_reports(self.root, self.prd())))
+
     def test_reprovacao_mais_recente_vale(self):
         self.add_reports()
         self.write("docs/F01-nome/eval-report-2027-01-03T10-00-00Z.md", report_text("F01", self.sha, status="fail", verdict="FAIL"))

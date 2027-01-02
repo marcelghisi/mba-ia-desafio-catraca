@@ -67,13 +67,25 @@ def report_items(text):
     return out
 
 
+def agreed_contract(report, sha):
+    """Contrato com que o relatório é comparado: o atual ou, se ele já foi substituído, o do commit avaliado."""
+    newest = max(report.parent.glob("eval-report-*.md"), key=lambda p: p.name)
+    if report.name != newest.name and sha:
+        # why: relatório commitado não muda, então não pode dever itens que o contrato ganhou depois dele
+        old = subprocess.run(["git", "show", f"{sha}:./contract.md"], cwd=report.parent, capture_output=True)
+        if old.returncode == 0:
+            return old.stdout.decode("utf-8")
+    return (report.parent / "contract.md").read_text(encoding="utf-8")
+
+
 def check(report):
     """Devolve a lista de problemas do relatório; vazia quando ele está completo."""
     report = Path(report)
     contract = report.parent / "contract.md"
     if not contract.is_file():
         return [f"não há contract.md em {report.parent}"]
-    text, agreed = report.read_text(encoding="utf-8"), contract.read_text(encoding="utf-8")
+    text = report.read_text(encoding="utf-8")
+    agreed = agreed_contract(report, header(text, "Commit"))
     out = [f"cabeçalho sem {name}" for name in HEADER if not header(text, name)]
 
     sha = header(text, "Commit")
